@@ -23,19 +23,33 @@ export function toSatisfyAll<E = unknown>(
 
   return {
     pass,
-    message: () =>
-      pass
-        ? matcherHint('.not.toSatisfyAll') +
+    message: () => {
+      if (pass) {
+        return (
+          matcherHint('.not.toSatisfyAll') +
           '\n\n' +
           'Expected array to not satisfy predicate for all values:\n' +
           `  ${printExpected(expected)}\n` +
           'Received:\n' +
           `  ${printReceived(actual)}`
-        : matcherHint('.toSatisfyAll') +
-          '\n\n' +
-          'Expected array to satisfy predicate for all values:\n' +
-          `  ${printExpected(expected)}\n` +
-          'Received:\n' +
-          `  ${printReceived(actual)}`,
+        );
+      }
+
+      let failedOnMessage = '';
+      if (Array.isArray(actual)) {
+        const failedOn = actual.filter(item => !predicate(item));
+        failedOnMessage = `\nFailed on:\n  ${printReceived(failedOn.length === 1 ? failedOn[0] : failedOn)}`;
+      }
+
+      return (
+        matcherHint('.toSatisfyAll') +
+        '\n\n' +
+        'Expected array to satisfy predicate for all values:\n' +
+        `  ${printExpected(expected)}\n` +
+        'Received:\n' +
+        `  ${printReceived(actual)}` +
+        failedOnMessage
+      );
+    },
   };
 }

@@ -19,26 +19,33 @@ export function toSatisfyAny<E = unknown>(
   }
 
   const predicate = typeof expected === 'function' ? expected : (item: E) => expected.asymmetricMatch(item);
-  let pass = false;
-  if (Array.isArray(actual)) {
-    pass = actual.some(predicate);
-  }
+  const pass = Array.isArray(actual) && actual.some(predicate);
 
   return {
     pass,
-    message: () =>
-      pass
-        ? matcherHint('.not.toSatisfyAny') +
+    message: () => {
+      if (pass) {
+        const failedOn = (actual as E[]).filter(predicate);
+        return (
+          matcherHint('.not.toSatisfyAny') +
           '\n\n' +
           'Expected array to not satisfy predicate for any value:\n' +
           `  ${printExpected(expected)}\n` +
           'Received:\n' +
-          `  ${printReceived(actual)}`
-        : matcherHint('.toSatisfyAny') +
-          '\n\n' +
-          'Expected array to satisfy predicate for any values:\n' +
-          `  ${printExpected(expected)}\n` +
-          'Received:\n' +
-          `  ${printReceived(actual)}`,
+          `  ${printReceived(actual)}\n` +
+          'Failed on:\n' +
+          `  ${printReceived(failedOn.length === 1 ? failedOn[0] : failedOn)}`
+        );
+      }
+
+      return (
+        matcherHint('.toSatisfyAny') +
+        '\n\n' +
+        'Expected array to satisfy predicate for any values:\n' +
+        `  ${printExpected(expected)}\n` +
+        'Received:\n' +
+        `  ${printReceived(actual)}`
+      );
+    },
   };
 }

@@ -47,4 +47,14 @@ describe('.not.toSatisfyAll', () => {
   test('fails when any value satisfies predicate', () => {
     expect(() => expect([2, 3, 6, 8]).not.toSatisfyAny(isOdd)).toThrowErrorMatchingSnapshot();
   });
+
+  test('fails when multiple values satisfy predicate', () => {
+    expect(() => expect([2, 3, 5, 8]).not.toSatisfyAny(isOdd)).toThrowErrorMatchingSnapshot();
+  });
+
+  test('fails when any value matches an asymmetric matcher', () => {
+    expect(() => expect(['a', 2, 'c']).not.toSatisfyAny(expect.any(Number))).toThrow(
+      /Expected array to not satisfy predicate for any value:[\s\S]*Any<Number>[\s\S]*Failed on:[\s\S]*2/,
+    );
+  });
 });
