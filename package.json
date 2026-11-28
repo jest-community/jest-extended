@@ -9,6 +9,7 @@
     "types/index.d.ts",
     "types/matchers.d.ts",
     "all.js",
+    "all.d.ts",
     "vitest.js",
     "vitest.d.ts",
     "vitest.d.mts"
