@@ -11,10 +11,12 @@ export function toContainAllEntries<E = unknown>(
 } {
   const { printReceived, printExpected, matcherHint } = this.utils;
 
+  const equalityTesters = [...(this.customTesters ?? []), this.utils.iterableEquality];
+
   let pass = false;
   if (typeof actual === 'object' && actual !== null && !Array.isArray(actual)) {
     const entries = Object.entries(actual as Record<string, unknown>);
-    const equals = (a: unknown, b: unknown) => this.equals(a, b, this.customTesters);
+    const equals = (a: unknown, b: unknown) => this.equals(a, b, equalityTesters);
     pass =
       expected.length === entries.length &&
       expected.every(entry => containsEntry(equals, actual, entry)) &&
