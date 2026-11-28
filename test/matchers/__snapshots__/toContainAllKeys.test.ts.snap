@@ -33,7 +33,16 @@ exports[`.toContainAllKeys fails when actual is not an object 3`] = `
 Expected object to contain all keys:
   <green>["a", "b"]</color>
 Received:
-  <red>[]</color>"
+  <red>42</color>"
+`;
+
+exports[`.toContainAllKeys fails when actual is not an object 4`] = `
+"<dim>expect(</intensity><red>received</color><dim>).toContainAllKeys(</intensity><green>expected</color><dim>)</intensity>
+
+Expected object to contain all keys:
+  <green>["0", "1"]</color>
+Received:
+  <red>["a", "b"]</color>"
 `;
 
 exports[`.toContainAllKeys fails when all of the object keys are matched, but there are additional keys  1`] = `

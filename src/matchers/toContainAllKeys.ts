@@ -21,7 +21,7 @@ export function toContainAllKeys<E = unknown>(
   return {
     pass,
     message: () => {
-      const received = objectKeys ?? (actual == null ? actual : Object.keys(actual as Record<string, unknown>));
+      const received = objectKeys ?? actual;
       return pass
         ? matcherHint('.not.toContainAllKeys') +
             '\n\n' +
