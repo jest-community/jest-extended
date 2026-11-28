@@ -1,5 +1,6 @@
-export async function toResolve(actual: Promise<unknown>) {
-  // @ts-expect-error OK to have implicit any for this.utils
+import type { MatcherContext } from 'src/utils';
+
+export async function toResolve(this: MatcherContext, actual: Promise<unknown>) {
   const { matcherHint, printReceived } = this.utils;
 
   const { pass, value }: { pass: boolean; value: unknown } = await actual.then(
