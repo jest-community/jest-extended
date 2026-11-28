@@ -54,6 +54,10 @@ describe('.toContainAllValues', () => {
   test('fails when given object has duplicate values and expected has a value not in the object', () => {
     expect(() => expect({ a: 1, b: 1 }).toContainAllValues([1, 2])).toThrowErrorMatchingSnapshot();
   });
+
+  test('fails when given object and expected values have the same unique values with different duplicate counts', () => {
+    expect(() => expect({ a: 1, b: 1, c: 2 }).toContainAllValues([1, 2, 2])).toThrowErrorMatchingSnapshot();
+  });
 });
 
 describe('.not.toContainAllValues', () => {

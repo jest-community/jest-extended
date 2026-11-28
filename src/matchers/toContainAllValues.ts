@@ -1,5 +1,4 @@
 import type { MatcherContext } from 'src/utils';
-import { contains } from 'src/utils';
 
 export function toContainAllValues<E = unknown>(this: MatcherContext, actual: unknown, expected: readonly E[]) {
   const { printReceived, printExpected, matcherHint } = this.utils;
@@ -7,12 +6,17 @@ export function toContainAllValues<E = unknown>(this: MatcherContext, actual: un
   let pass = false;
   if (typeof actual === 'object' && actual !== null && !Array.isArray(actual)) {
     const values = Object.values(actual as Record<string, unknown>);
-    pass =
-      values.length === expected.length &&
-      values.every(objectValue => contains((a, b) => this.equals(a, b, this.customTesters), expected, objectValue)) &&
-      expected.every(expectedValue =>
-        values.some(objectValue => this.equals(expectedValue, objectValue, this.customTesters)),
-      );
+    if (values.length === expected.length) {
+      const remaining = [...values];
+      pass = expected.every(expectedValue => {
+        const index = remaining.findIndex(objectValue => this.equals(expectedValue, objectValue, this.customTesters));
+        if (index === -1) {
+          return false;
+        }
+        remaining.splice(index, 1);
+        return true;
+      });
+    }
   }
 
   return {
