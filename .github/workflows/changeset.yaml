@@ -9,7 +9,7 @@ permissions:
   pull-requests: read
 
 concurrency:
-  group: changeset-policy-PR_NUMBER
+  group: changeset-policy-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
