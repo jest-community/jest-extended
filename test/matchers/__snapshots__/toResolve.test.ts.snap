@@ -3,13 +3,39 @@
 exports[`.not.toResolve fails when passed a promise that resolved 1`] = `
 "<dim>expect(</intensity><red>received</color><dim>).not.toResolve()</intensity>
 
-Expected promise to reject, however it resolved with: "<red>{"result": 123}</color>".
+Expected promise to reject, however it resolved with:
+  <red>{"result": 123}</color>
+"
+`;
+
+exports[`.not.toResolve fails when passed a promise that resolved with undefined 1`] = `
+"<dim>expect(</intensity><red>received</color><dim>).not.toResolve()</intensity>
+
+Expected promise to reject, however it resolved with:
+  <red>undefined</color>
 "
 `;
 
 exports[`.toResolve fails when passed a promise that rejects 1`] = `
 "<dim>expect(</intensity><red>received</color><dim>).toResolve()</intensity>
 
-Expected promise to resolve, however it rejected with: "<red>[Error: something went wrong]</color>".
+Expected promise to resolve, however it rejected with:
+  <red>[Error: something went wrong]</color>
+"
+`;
+
+exports[`.toResolve fails when passed a promise that rejects with a string 1`] = `
+"<dim>expect(</intensity><red>received</color><dim>).toResolve()</intensity>
+
+Expected promise to resolve, however it rejected with:
+  <red>"something went wrong"</color>
+"
+`;
+
+exports[`.toResolve fails when passed a promise that rejects with undefined 1`] = `
+"<dim>expect(</intensity><red>received</color><dim>).toResolve()</intensity>
+
+Expected promise to resolve, however it rejected with:
+  <red>undefined</color>
 "
 `;
