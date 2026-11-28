@@ -1,18 +1,22 @@
 import type { MatcherContext } from 'src/utils';
 
 export async function toResolve(this: MatcherContext, actual: Promise<unknown>) {
-  const { matcherHint } = this.utils;
+  const { matcherHint, printReceived } = this.utils;
 
-  const pass = await actual.then(
-    () => true,
-    () => false,
+  const { pass, value } = await actual.then(
+    (value: unknown) => ({ pass: true, value }),
+    (value: unknown) => ({ pass: false, value }),
   );
 
   return {
     pass,
     message: () =>
       pass
-        ? matcherHint('.not.toResolve', 'received', '') + '\n\nExpected promise to reject, however it resolved.\n'
-        : matcherHint('.toResolve', 'received', '') + '\n\nExpected promise to resolve, however it rejected.\n',
+        ? matcherHint('.not.toResolve', 'received', '') +
+          '\n\nExpected promise to reject, however it resolved with:\n' +
+          `  ${printReceived(value)}\n`
+        : matcherHint('.toResolve', 'received', '') +
+          '\n\nExpected promise to resolve, however it rejected with:\n' +
+          `  ${printReceived(value)}\n`,
   };
 }
