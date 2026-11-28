@@ -5,7 +5,7 @@ expect.extend(matchers);
 // Regression tests for https://github.com/jest-community/jest-extended/issues/589
 // Matchers that compare values with `this.equals` must also pass Jest's
 // `iterableEquality` tester so that `Map`s, `Set`s and other iterables are
-// compared by their entries instead of falling back to reference equality.
+// compared by their entries instead of only their enumerable own properties.
 describe('matchers comparing iterables', () => {
   const map = new Map([
     ['key1', 'value1'],
