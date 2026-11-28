@@ -493,7 +493,7 @@ declare global {
 
     // noinspection JSUnusedGlobalSymbols
     // eslint-disable-next-line @typescript-eslint/no-empty-object-type
-    interface InverseAsymmetricMatchers extends Expect {}
+    interface InverseAsymmetricMatchers extends CustomMatchers<any> {}
   }
 }
 
