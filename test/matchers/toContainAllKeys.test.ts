@@ -38,8 +38,9 @@ describe('.not.toContainAllKeys', () => {
   });
 
   test('passes when actual is not an object', () => {
-    expect(() => expect(null).not.toContainAllKeys(['a', 'b']));
-    expect(() => expect(42).not.toContainAllKeys(['a', 'b']));
+    expect(null).not.toContainAllKeys(['a', 'b']);
+    expect(undefined).not.toContainAllKeys(['a', 'b']);
+    expect(42).not.toContainAllKeys(['a', 'b']);
   });
 });
 
