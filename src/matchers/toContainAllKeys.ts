@@ -15,7 +15,8 @@ export function toContainAllKeys<E = unknown>(
     objectKeys = keys;
     pass =
       keys.length === expected.length &&
-      expected.every(key => contains((a, b) => this.equals(a, b, this.customTesters), keys, key));
+      expected.every(key => contains((a, b) => this.equals(a, b, this.customTesters), keys, key)) &&
+      keys.every(objectKey => expected.some(key => this.equals(objectKey, key, this.customTesters)));
   }
 
   return {

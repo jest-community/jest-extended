@@ -27,6 +27,10 @@ describe('.toContainAllKeys', () => {
     expect(() => expect(42).toContainAllKeys(['a', 'b'])).toThrowErrorMatchingSnapshot();
     expect(() => expect(['a', 'b']).toContainAllKeys(['0', '1'])).toThrowErrorMatchingSnapshot();
   });
+
+  test('fails when expected keys contain duplicates and miss one of the object keys', () => {
+    expect(() => expect(data).toContainAllKeys(['a', 'a'])).toThrowErrorMatchingSnapshot();
+  });
 });
 
 describe('.not.toContainAllKeys', () => {
