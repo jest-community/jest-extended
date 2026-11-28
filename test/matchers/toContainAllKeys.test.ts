@@ -23,7 +23,9 @@ describe('.toContainAllKeys', () => {
 
   test('fails when actual is not an object', () => {
     expect(() => expect(null).toContainAllKeys(['a', 'b'])).toThrowErrorMatchingSnapshot();
+    expect(() => expect(undefined).toContainAllKeys(['a', 'b'])).toThrowErrorMatchingSnapshot();
     expect(() => expect(42).toContainAllKeys(['a', 'b'])).toThrowErrorMatchingSnapshot();
+    expect(() => expect(['a', 'b']).toContainAllKeys(['0', '1'])).toThrowErrorMatchingSnapshot();
   });
 });
 
@@ -37,8 +39,10 @@ describe('.not.toContainAllKeys', () => {
   });
 
   test('passes when actual is not an object', () => {
-    expect(() => expect(null).not.toContainAllKeys(['a', 'b']));
-    expect(() => expect(42).not.toContainAllKeys(['a', 'b']));
+    expect(null).not.toContainAllKeys(['a', 'b']);
+    expect(undefined).not.toContainAllKeys(['a', 'b']);
+    expect(42).not.toContainAllKeys(['a', 'b']);
+    expect(['a', 'b']).not.toContainAllKeys(['0', '1']);
   });
 });
 
