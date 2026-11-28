@@ -36,7 +36,7 @@ Use `.toBeAfter` when checking if a date occurs after `date`.
 <TestFile name="toBeAfter">
   {`test('passes when input is after date', () => {
   expect(new Date('01/01/2019')).toBeAfter(new Date('01/01/2018'));
-  expect('01/01/2018').not.toBeAfter(new Date('01/01/2019'));
+  expect(new Date('01/01/2018')).not.toBeAfter(new Date('01/01/2019'));
 });`}
 </TestFile>
 
@@ -47,7 +47,7 @@ Use `.toBeBefore` when checking if a date occurs before `date`.
 <TestFile name="toBeBefore">
   {`test('passes when input is before date', () => {
   expect(new Date('01/01/2018')).toBeBefore(new Date('01/01/2019'));
-  expect('01/01/2019').not.toBeBefore(new Date('01/01/2018'));
+  expect(new Date('01/01/2019')).not.toBeBefore(new Date('01/01/2018'));
 });`}
 </TestFile>
 
@@ -59,7 +59,7 @@ Use `.toBeAfterOrEqualTo` when checking if a date equals to or occurs after `dat
   {`test('passes when input is equal to or after date', () => {
   expect(new Date('01/01/2019')).toBeAfterOrEqualTo(new Date('01/01/2018'));
   expect(new Date('01/01/2019')).toBeAfterOrEqualTo(new Date('01/01/2019'));
-  expect('01/01/2018').not.toBeAfterOrEqualTo(new Date('01/01/2019'));
+  expect(new Date('01/01/2018')).not.toBeAfterOrEqualTo(new Date('01/01/2019'));
 });`}
 </TestFile>
 
@@ -71,7 +71,7 @@ Use `.toBeBeforeOrEqualTo` when checking if a date equals to or occurs before `d
   {`test('passes when input is equal to or before date', () => {
   expect(new Date('01/01/2018')).toBeBeforeOrEqualTo(new Date('01/01/2019'));
   expect(new Date('01/01/2018')).toBeBeforeOrEqualTo(new Date('01/01/2018'));
-  expect('01/01/2019').not.toBeBeforeOrEqualTo(new Date('01/01/2018'));
+  expect(new Date('01/01/2019')).not.toBeBeforeOrEqualTo(new Date('01/01/2018'));
 });`}
 </TestFile>
 
