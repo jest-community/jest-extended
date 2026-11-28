@@ -28,12 +28,14 @@ Use `.toBeArrayOfSize` when checking if a value is an `Array` of size x.
 
 ### .toIncludeAllMembers([members])
 
-Use `.toIncludeAllMembers` when checking if an `Array` contains all of the same members of a given set.
+Use `.toIncludeAllMembers` when checking if an `Array` contains all of the members of a given set (extra elements in the received array are allowed).
 
 <TestFile name="toIncludeAllMembers">
   {`test('passes when given array values match the members of the set', () => {
   expect([1, 2, 3]).toIncludeAllMembers([2, 1, 3]);
   expect([1, 2, 2]).toIncludeAllMembers([2, 1]);
+  expect([1, 2, 3, 4]).toIncludeAllMembers([2, 1, 3]);
+  expect([1, 2]).not.toIncludeAllMembers([1, 2, 3]);
 });`}
 </TestFile>
 
@@ -71,12 +73,14 @@ Use `.toIncludeAnyMembers` when checking if an `Array` contains any of the membe
 
 ### .toIncludeSameMembers([members])
 
-Use `.toIncludeSameMembers` when checking if two arrays contain equal values, in any order.
+Use `.toIncludeSameMembers` when checking if two arrays contain the exact same values, in any order (no extra or missing elements are allowed).
 
 <TestFile name="toIncludeSameMembers">
   {`test('passes when arrays match in a different order', () => {
   expect([1, 2, 3]).toIncludeSameMembers([3, 1, 2]);
   expect([{ foo: 'bar' }, { baz: 'qux' }]).toIncludeSameMembers([{ baz: 'qux' }, { foo: 'bar' }]);
+  expect([1, 2, 3, 4]).not.toIncludeSameMembers([3, 1, 2]);
+  expect([1, 2, 2]).not.toIncludeSameMembers([1, 2]);
 });`}
 </TestFile>
 
