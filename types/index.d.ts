@@ -488,5 +488,15 @@ declare global {
   }
 }
 
+declare module 'expect' {
+  // noinspection JSUnusedGlobalSymbols
+  // eslint-disable-next-line @typescript-eslint/no-empty-object-type
+  interface Matchers<R extends void | Promise<void>> extends JestExtendedMatchers<R> {}
+
+  // noinspection JSUnusedGlobalSymbols
+  // eslint-disable-next-line @typescript-eslint/no-empty-object-type
+  interface AsymmetricMatchers extends CustomMatchers<any> {}
+}
+
 declare const matchers: CustomMatchers<any>;
 export = matchers;
