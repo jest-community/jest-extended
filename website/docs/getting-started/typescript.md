@@ -4,7 +4,17 @@ sidebar_position: 3
 
 # Typescript
 
-If your editor does not recognise the custom `jest-extended` matchers, add a `global.d.ts` file to your project with:
+If your editor or TypeScript compiler does not recognise the custom `jest-extended` matchers, you can add `jest-extended` to `compilerOptions.types` in your `tsconfig.json`:
+
+```json
+{
+  "compilerOptions": {
+    "types": ["jest", "jest-extended"]
+  }
+}
+```
+
+Alternatively, add a `global.d.ts` file to your project with:
 
 ```ts
 import 'jest-extended';
