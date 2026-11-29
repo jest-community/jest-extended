@@ -19,7 +19,6 @@ export { toBeFalse } from './toBeFalse';
 export { toBeFinite } from './toBeFinite';
 export { toBeFrozen } from './toBeFrozen';
 export { toBeFunction } from './toBeFunction';
-export { toBeHexadecimal } from './toBeHexadecimal';
 export { toBeInteger } from './toBeInteger';
 export { toBeNaN } from './toBeNaN';
 export { toBeNegative } from './toBeNegative';

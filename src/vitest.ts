@@ -18,7 +18,6 @@ export { toBeFalse } from './matchers/toBeFalse';
 export { toBeFinite } from './matchers/toBeFinite';
 export { toBeFrozen } from './matchers/toBeFrozen';
 export { toBeFunction } from './matchers/toBeFunction';
-export { toBeHexadecimal } from './matchers/toBeHexadecimal';
 export { toBeInteger } from './matchers/toBeInteger';
 export { toBeNaN } from './matchers/toBeNaN';
 export { toBeNegative } from './matchers/toBeNegative';
