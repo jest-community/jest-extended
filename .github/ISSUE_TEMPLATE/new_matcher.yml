@@ -55,7 +55,7 @@ body:
           required: true
         - label: Does not validate a custom RFC, regex, or domain format (e.g. UUID, email, URL, IP, CSS color, ISO-8601, JSON Schema).
           required: true
-        - label: Is not covered by a single clear Jest assertion and does not merely patch or add asymmetric support to an existing Jest core matcher.
+        - label: Is not already covered by an existing jest-extended matcher or a single clear Jest assertion, and does not merely patch or add asymmetric support to an existing Jest core matcher.
           required: true
         - label: Has a single unambiguous definition without locale/timezone assumptions or an options object.
           required: true

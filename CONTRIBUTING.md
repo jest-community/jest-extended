@@ -45,26 +45,26 @@ A proposed matcher must pass **all** of the following gates to be considered:
 
 1. **Standard ECMAScript + Jest only**: Operates purely on ECMAScript built-ins (`Array`, `Object`, `Map`, `Set`, `Date`, `Promise`, `Error`, `Function`, primitives) or Jest mocks/asymmetric matchers, with zero runtime dependencies and no DOM, Node-only, or framework APIs.
 2. **No custom format or RFC specs**: String or value parsing must delegate to built-in ECMAScript primitives (such as `Date.parse`, `JSON.parse`, `Number.isInteger`, or `Object.isFrozen`), never custom regexes for external formats or domain specs.
-3. **Not trivially covered by Jest core**: Cannot be written as a clear one-line built-in Jest assertion (e.g. `expect(value).toBe(0)` or `expect(str).toMatch(...)`) with comparable failure output, and does not merely patch an existing Jest core matcher.
+3. **Not already covered or upstream-owned**: Not an alias/duplicate of an existing `jest-extended` matcher, cannot be written as a clear one-line built-in Jest assertion (e.g. `expect(value).toBe(0)` or `expect(str).toMatch(...)`) with comparable failure output, and does not merely patch or add asymmetric support to an existing Jest core matcher.
 4. **Unambiguous semantics**: Has one obvious pass/fail definition without locale rules, timezone assumptions, or an options object.
 5. **Negation-clean**: Works sensibly with `.not` and as an asymmetric matcher (`expect.to...()`).
-6. **No pure Cartesian combinations**: Does not just glue two orthogonal assertions together (e.g. `toHaveBeenCalled*MatchSnapshot` or `*CaseInsensitive` variants of every string matcher) unless composing them separately is broken or misleading.
+6. **No pure Cartesian combinations**: Does not just glue two orthogonal assertions together (e.g. `toHaveBeenCalled*MatchSnapshot`) unless composing them separately is broken or misleading.
 
 ##### Evaluation Rubric
 
-Proposals that pass all hard requirements are evaluated with the following `0–15` maintainer triage guide:
+Proposals that pass all hard requirements are evaluated with the following `0–10` maintainer triage guide:
 
-| Criterion                                     | 0                                        | 1                                               | 2                                                                                     | 3                                                                     |
-| :-------------------------------------------- | :--------------------------------------- | :---------------------------------------------- | :------------------------------------------------------------------------------------ | :-------------------------------------------------------------------- |
-| **1. Domain Breadth**                         | Niche or framework-specific              | Single vertical                                 | Common across many apps (e.g. Date math, mock ordering)                               | Universal JS/TS primitives, collections, or functions                 |
-| **2. Ergonomics & Diff Gain**                 | Same clarity as 1-line Jest              | Minor syntax sugar                              | Cuts boilerplate and improves failure diffs                                           | Replaces error-prone multi-step logic or custom helpers               |
-| **3. Maintenance & Typing Cost** _(inverted)_ | Brittle TS types, spec drift, or options | Moderate edge cases (deep/partial equality)     | Small, well-bounded edge cases                                                        | Tiny, self-contained, straightforward TS types                        |
-| **4. API Cohesion / Non-Overlap**             | Duplicate/alias of existing matcher      | Heavy overlap (better as an overload/extension) | Distinct standalone capability                                                        | Fills a clear gap or completes an existing matcher family             |
-| **5. Prior Art & Ecosystem Parity**           | Bespoke to one codebase                  | Recognizable pattern or in 1 niche library      | In 1–2 major assertion libs (Chai, Vitest, RSpec, AssertJ) or restores JS/Jest parity | Standard across major assertion ecosystems or deferred from Jest core |
+| Criterion                                 | 0                                                                                        | 1                                                                                          | 2                                                                           |
+| :---------------------------------------- | :--------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------- |
+| **1. Usage Frequency**                    | Rare/esoteric JS feature (e.g. `Object.isExtensible`, descriptor internals)              | Common in many suites (e.g. `Date` math, mock call ordering, `BigInt`)                     | Everyday JS/TS primitives, strings, arrays, objects, promises, or functions |
+| **2. Ergonomics & Diff Gain**             | Minor readability sugar over a short 1–2 line check                                      | Cuts repetitive boilerplate and produces a clearer failure diff                            | Replaces error-prone multi-step logic or custom test helpers                |
+| **3. Implementation & Typing Simplicity** | Complex recursion, subtle JS edge cases, tricky TS generics, or mock internals           | Moderate, bounded edge cases (e.g. `this.equals` or `NaN`/`-0`/iterable handling)          | Small, self-contained predicate with straightforward TS types               |
+| **4. API Cohesion**                       | Partial overlap with an existing matcher (better as an overload) or risks variant sprawl | Distinct standalone matcher with no overlap                                                | Fills an obvious gap or completes an existing matcher family cleanly        |
+| **5. Prior Art & Ecosystem Parity**       | Bespoke idea with no prior art in major libraries                                        | In 1 major assertion lib (Chai, Vitest, RSpec, AssertJ, pytest) or restores JS type parity | Standard across multiple major ecosystems or deferred from Jest core        |
 
-- **11–15**: Generally accepted.
-- **9–10**: Borderline — please open an issue before submitting a PR so maintainers can weigh API surface vs. extending an existing matcher.
-- **≤ 8**: Declined as better suited for project-local `expect.extend` helpers or a separate package.
+- **7–10**: Generally accepted.
+- **5–6**: Borderline — please open an issue before submitting a PR so maintainers can weigh API surface vs. extending an existing matcher.
+- **0–4**: Declined as better suited for project-local `expect.extend` helpers or a separate package.
 
 _(These scores guide maintainer triage rather than acting as an automatic entitlement; maintainers retain discretion over API surface and long-term maintenance burden.)_
 
