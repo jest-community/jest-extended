@@ -32,3 +32,11 @@ describe('.not.toBeString', () => {
     expect(() => expect(new String('string type')).not.toBeString()).toThrowErrorMatchingSnapshot();
   });
 });
+
+test('supports custom inverse asymmetric matchers with an implemented inverse', () => {
+  expect(5).toEqual(expect.not.toBeString());
+  expect(() => {
+    // @ts-expect-error Jest only exposes anything() as a positive asymmetric matcher.
+    expect.not.anything();
+  }).toThrow(TypeError);
+});

@@ -7,10 +7,10 @@ interface JestMockOrSpy {
   };
 }
 
-type JestExtendedMatchers<R> = BaseCustomMatchers<R, JestMockOrSpy>;
-interface CustomMatchers<R> extends JestExtendedMatchers<R>, Record<string, any> {}
+type JestExtendedMatcherMethods<R> = BaseCustomMatchers<R, JestMockOrSpy>;
+interface CustomMatchers<R> extends JestExtendedMatcherMethods<R>, Record<string, any> {}
 
-type MatchersWithNegation<R> = JestExtendedMatchers<R> & { not: JestExtendedMatchers<R> };
+type MatchersWithNegation<R> = JestExtendedMatcherMethods<R> & { not: JestExtendedMatcherMethods<R> };
 
 declare global {
   namespace jest {
@@ -493,18 +493,18 @@ declare global {
 
     // noinspection JSUnusedGlobalSymbols
     // eslint-disable-next-line @typescript-eslint/no-empty-object-type
-    interface InverseAsymmetricMatchers extends Expect {}
+    interface InverseAsymmetricMatchers extends JestExtendedMatcherMethods<any> {}
   }
 }
 
 declare module 'expect' {
   // noinspection JSUnusedGlobalSymbols
   // eslint-disable-next-line @typescript-eslint/no-empty-object-type
-  interface Matchers<R extends void | Promise<void>> extends JestExtendedMatchers<R> {}
+  interface Matchers<R extends void | Promise<void>> extends JestExtendedMatcherMethods<R> {}
 
   // noinspection JSUnusedGlobalSymbols
   // eslint-disable-next-line @typescript-eslint/no-empty-object-type
-  interface AsymmetricMatchers extends JestExtendedMatchers<any> {}
+  interface AsymmetricMatchers extends JestExtendedMatcherMethods<any> {}
 }
 
 declare const matchers: CustomMatchers<any>;
