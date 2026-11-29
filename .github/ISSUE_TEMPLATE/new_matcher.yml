@@ -1,0 +1,61 @@
+name: New matcher proposal
+description: Propose a new general-purpose matcher for jest-extended
+title: ''
+labels: ['enhancement']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before proposing a new matcher, please review our [Matcher Inclusion Criteria](https://github.com/jest-community/jest-extended/blob/main/CONTRIBUTING.md#matcher-inclusion-criteria) to check whether it belongs in Jest core, `jest-extended`, or a standalone package.
+
+  - type: input
+    id: matcher-name
+    attributes:
+      label: Proposed matcher signature
+      description: Include parameter types if applicable.
+      placeholder: e.g. .toBeSorted()
+    validations:
+      required: true
+
+  - type: textarea
+    id: examples
+    attributes:
+      label: Passing, failing, and .not examples
+      description: Show how the matcher behaves for standard cases, `.not`, and asymmetric `expect.to...()` usage.
+      render: ts
+      placeholder: |
+        expect([1, 2, 3]).toBeSorted();
+        expect([3, 1, 2]).not.toBeSorted();
+    validations:
+      required: true
+
+  - type: textarea
+    id: plain-jest
+    attributes:
+      label: Plain Jest equivalent and failure output comparison
+      description: How would you write this assertion today using only built-in Jest matchers, and how does this matcher improve readability or failure diffs?
+    validations:
+      required: true
+
+  - type: textarea
+    id: prior-art
+    attributes:
+      label: Prior art and ecosystem parity
+      description: Does a similar assertion exist in Chai, Vitest, RSpec, AssertJ, pytest, or another major testing library, or was it deferred from Jest core?
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: scope-checks
+    attributes:
+      label: Scope pre-check
+      description: All items must apply for a matcher to be in scope for `jest-extended`.
+      options:
+        - label: Operates purely on standard ECMAScript built-ins or Jest mocks with zero external/DOM/framework dependencies.
+          required: true
+        - label: Does not validate a custom RFC, regex, or domain format (e.g. UUID, email, URL, IP, CSS color, ISO-8601, JSON Schema).
+          required: true
+        - label: Is not already covered by an existing jest-extended matcher or a single clear Jest assertion, and does not merely patch or add asymmetric support to an existing Jest core matcher.
+          required: true
+        - label: Has a single unambiguous definition without locale/timezone assumptions or an options object.
+          required: true
