@@ -2,4 +2,4 @@
 'jest-extended': patch
 ---
 
-Fix `jest.InverseAsymmetricMatchers` to extend `CustomMatchers<any>` instead of `jest.Expect` so non-existent inverse matchers like `expect.not.anything()` are no longer allowed by TypeScript.
+Restrict Jest's inverse asymmetric matcher types to matchers supported at runtime. TypeScript now rejects `expect.not.anything()` while continuing to allow custom inverse matchers.
