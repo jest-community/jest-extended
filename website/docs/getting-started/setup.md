@@ -47,6 +47,31 @@ To automatically extend `expect` with all matchers, you can use
 }
 ```
 
+## Use with `@jest/globals`
+
+On Jest 28 and newer, importing `jest-extended` makes the matcher types available on the imported `expect`.
+
+```typescript title="testSetup.ts"
+import { expect } from '@jest/globals';
+import matchers from 'jest-extended';
+
+expect.extend(matchers);
+```
+
+On Jest 27, use the `Jest27Expect` type to export an augmented `expect` from your setup file.
+
+```typescript title="testSetup.ts"
+import { expect as jestExpect } from '@jest/globals';
+import matchers from 'jest-extended';
+import type { Jest27Expect } from 'jest-extended';
+
+jestExpect.extend(matchers);
+
+export const expect = jestExpect as Jest27Expect<typeof jestExpect>;
+```
+
+Import `expect` from that setup file in your Jest 27 tests.
+
 ## Use with `vitest`
 
 For Vitest 5.0.0 and newer, use the dedicated `jest-extended/vitest.js` entry point in your setup script:

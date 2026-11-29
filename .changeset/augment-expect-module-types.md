@@ -2,4 +2,4 @@
 'jest-extended': patch
 ---
 
-Augment the `expect` module's `Matchers` and `AsymmetricMatchers` interfaces in `types/index.d.ts` so `jest-extended` matchers type-check when importing `expect` from `@jest/globals`.
+Type jest-extended matchers on `expect` from `@jest/globals` on Jest 28 and newer, without requiring `@types/jest`. On Jest 27, use the exported `Jest27Expect` type with the imported `expect`.

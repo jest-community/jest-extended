@@ -34,6 +34,8 @@ jobs:
       - name: install with jest@${{ matrix.jest-version }}
         if: ${{ matrix.jest-version != 30 }}
         run: yarn add --dev jest@${{ matrix.jest-version }} ts-jest@${{ matrix.jest-version }} @types/jest@${{ matrix.jest-version }}
+      - name: Check imported Jest matcher types without global Jest types
+        run: yarn tsc6 --ignoreConfig --noEmit --strict --target es2022 --module nodenext --types node examples/typescript/imported/${{ matrix.jest-version == 27 && 'jest27' || 'modern' }}.ts
       - run: yarn test:coverage
       - uses: codecov/codecov-action@v7
         if: ${{ always() }}

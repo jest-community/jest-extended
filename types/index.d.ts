@@ -1,7 +1,16 @@
 import type { CustomMatchers as BaseCustomMatchers } from './matchers';
 
-type JestExtendedMatchers<R> = BaseCustomMatchers<R, jest.MockInstance<any, any[]>>;
+interface JestMockOrSpy {
+  mock: {
+    calls: unknown[][];
+    invocationCallOrder: number[];
+  };
+}
+
+type JestExtendedMatchers<R> = BaseCustomMatchers<R, JestMockOrSpy>;
 interface CustomMatchers<R> extends JestExtendedMatchers<R>, Record<string, any> {}
+
+type MatchersWithNegation<R> = JestExtendedMatchers<R> & { not: JestExtendedMatchers<R> };
 
 declare global {
   namespace jest {
@@ -169,7 +178,7 @@ declare global {
        * @param {Mock} mock
        * @param {boolean} [failIfNoSecondInvocation=true]
        */
-      toHaveBeenCalledBefore(mock: jest.MockInstance<any, any[]>, failIfNoSecondInvocation?: boolean): R;
+      toHaveBeenCalledBefore(mock: JestMockOrSpy, failIfNoSecondInvocation?: boolean): R;
 
       /**
        * Use `.toHaveBeenCalledAfter` when checking if a `Mock` was called after another `Mock`.
@@ -179,7 +188,7 @@ declare global {
        * @param {Mock} mock
        * @param {boolean} [failIfNoFirstInvocation=true]
        */
-      toHaveBeenCalledAfter(mock: jest.MockInstance<any, any[]>, failIfNoFirstInvocation?: boolean): R;
+      toHaveBeenCalledAfter(mock: JestMockOrSpy, failIfNoFirstInvocation?: boolean): R;
 
       /**
        * Use `.toHaveBeenCalledOnce` to check if a `Mock` was called exactly one time.
@@ -495,8 +504,19 @@ declare module 'expect' {
 
   // noinspection JSUnusedGlobalSymbols
   // eslint-disable-next-line @typescript-eslint/no-empty-object-type
-  interface AsymmetricMatchers extends CustomMatchers<any> {}
+  interface AsymmetricMatchers extends JestExtendedMatchers<any> {}
 }
 
 declare const matchers: CustomMatchers<any>;
+
+declare namespace matchers {
+  type Jest27Expect<Expect extends (actual: unknown) => unknown> = ((actual: unknown) => ReturnType<Expect> &
+    MatchersWithNegation<void> & {
+      resolves: MatchersWithNegation<Promise<void>>;
+      rejects: MatchersWithNegation<Promise<void>>;
+    }) &
+    Expect &
+    MatchersWithNegation<any>;
+}
+
 export = matchers;
