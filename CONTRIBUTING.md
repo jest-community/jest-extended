@@ -50,8 +50,9 @@ A proposed matcher must pass **all** of the following gates to be considered:
 5. **Negation-clean**: Works sensibly with `.not` and as an asymmetric matcher (`expect.to...()`).
 6. **No pure Cartesian combinations**: Does not just glue two orthogonal assertions together (e.g. `toHaveBeenCalled*MatchSnapshot`) unless composing them separately is broken or misleading.
 
-> **Why exclude format and protocol validators (UUID, ISO-8601, URL, email, etc.)?**
-> `jest-extended` intentionally avoids third-party runtime dependencies (beyond Jest's own `jest-diff` and `jest-matcher-utils`) so it stays lightweight, vulnerability-free, and portable across Node, browsers, Vitest, and Bun. Supporting external formats without validator dependencies either requires maintaining complex, bug-prone regexes that drift as specs evolve (e.g. RFC 9562 adding UUIDv6–v8, or ISO-8601 leap-year, offset, and duration rules) or introduces large configuration objects where callers disagree on defaults (e.g. WHATWG `URL.canParse('foo:bar')` and `URL.canParse('javascript:alert(1)')` both return `true`, whereas many tests expect `http`/`https` host rules). Dedicated validation libraries are a better home for these assertions.
+##### Why exclude format and protocol validators?
+
+`jest-extended` intentionally avoids third-party runtime dependencies (beyond Jest's own `jest-diff` and `jest-matcher-utils`) so it stays lightweight, vulnerability-free, and portable across Node, browsers, Vitest, and Bun. Supporting external formats (such as UUID, ISO-8601, URL, email, IP addresses, or geographic coordinates) without validator dependencies either requires maintaining complex, bug-prone regexes that drift as specs evolve (e.g. RFC 9562 adding UUIDv6–v8, or ISO-8601 leap-year, offset, and duration rules) or introduces large configuration objects where callers disagree on defaults (e.g. WHATWG `URL.canParse('foo:bar')` and `URL.canParse('javascript:alert(1)')` both return `true`, whereas many tests expect `http`/`https` host rules). Dedicated validation libraries are a better home for these assertions.
 
 ##### Evaluation Rubric
 
