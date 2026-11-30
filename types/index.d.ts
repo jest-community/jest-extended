@@ -1,4 +1,4 @@
-import type { CustomMatchers as BaseCustomMatchers } from './matchers';
+import type { AsymmetricMatcher, CustomMatchers as BaseCustomMatchers } from './matchers';
 
 interface JestMockOrSpy {
   mock: {
@@ -49,10 +49,10 @@ declare global {
       toBeNil(): R;
 
       /**
-       * Use `.toSatisfy` when you want to use a custom matcher by supplying a predicate function that returns a `Boolean`.
-       * @param {Function} predicate
+       * Use `.toSatisfy` when you want to use a custom matcher by supplying a predicate function or asymmetric matcher.
+       * @param {Function | AsymmetricMatcher} predicate
        */
-      toSatisfy<E = any>(predicate: (x: E) => boolean): R;
+      toSatisfy<E = any>(predicate: ((x: E) => boolean) | AsymmetricMatcher): R;
 
       /**
        * Use `.toBeArray` when checking if a value is an `Array`.
@@ -119,16 +119,16 @@ declare global {
       toPartiallyContain<E = unknown>(member: E): R;
 
       /**
-       * Use `.toSatisfyAll` when you want to use a custom matcher by supplying a predicate function that returns a `Boolean` for all values in an array.
-       * @param {Function} predicate
+       * Use `.toSatisfyAll` when you want to use a custom matcher by supplying a predicate function or asymmetric matcher for all values in an array.
+       * @param {Function | AsymmetricMatcher} predicate
        */
-      toSatisfyAll<E = any>(predicate: (x: E) => boolean): R;
+      toSatisfyAll<E = any>(predicate: ((x: E) => boolean) | AsymmetricMatcher): R;
 
       /**
-       * Use `.toSatisfyAny` when you want to use a custom matcher by supplying a predicate function that returns `true` for any matching value in an array.
-       * @param {Function} predicate
+       * Use `.toSatisfyAny` when you want to use a custom matcher by supplying a predicate function or asymmetric matcher for any matching value in an array.
+       * @param {Function | AsymmetricMatcher} predicate
        */
-      toSatisfyAny(predicate: (x: any) => boolean): R;
+      toSatisfyAny<E = any>(predicate: ((x: E) => boolean) | AsymmetricMatcher): R;
 
       /**
        * Use `.toBeBoolean` when checking if a value is a `Boolean`.

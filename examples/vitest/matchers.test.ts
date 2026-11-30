@@ -47,6 +47,9 @@ test('array, number, object, and passing assertions', () => {
 test('generic assertions preserve their argument types', () => {
   expect({ message: 'hello' }).toContainEntry<{ message: string }>(['message', 'hello']);
   expect([1, 2]).toSatisfyAll<number>(value => value > 0);
+  expect([1, 2]).toSatisfyAll(expect.any(Number));
+  expect([{}, { a: 1 }]).toSatisfyAll(expect.toBeObject());
+  expect(['a', 2]).toSatisfyAny(expect.any(Number));
   let message = 'before';
   expect(() => {
     message = 'after';
@@ -59,7 +62,7 @@ test('generic implementation functions retain their type parameters', () => {
     .toEqualTypeOf<readonly ['message', string]>();
   expectTypeOf(matchers.toSatisfyAll<number>)
     .parameter(1)
-    .toEqualTypeOf<(value: number) => boolean>();
+    .toEqualTypeOf<((x: number) => boolean) | { asymmetricMatch: (other: unknown) => boolean }>();
 });
 
 test('implementation functions can be reused in custom matchers', () => {

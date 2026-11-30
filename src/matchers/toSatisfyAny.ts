@@ -1,21 +1,27 @@
-import type { MatcherContext } from 'src/utils';
+import type { AsymmetricMatcher, MatcherContext } from 'src/utils';
+import { isAsymmetricMatcher } from 'src/utils';
 
-export function toSatisfyAny(this: MatcherContext, actual: unknown, expected: (x: unknown) => boolean) {
+export function toSatisfyAny<E = unknown>(
+  this: MatcherContext,
+  actual: unknown,
+  expected: ((x: E) => boolean) | AsymmetricMatcher,
+) {
   const { printReceived, printExpected, matcherHint } = this.utils;
 
-  if (typeof expected !== 'function') {
+  if (typeof expected !== 'function' && !isAsymmetricMatcher(expected)) {
     return {
       pass: false,
       message: () =>
         matcherHint('.toSatisfyAny') +
         '\n\n' +
-        `Expected predicate to be a function but instead "${expected}" was found`,
+        `Expected predicate to be a function or asymmetric matcher but instead "${expected}" was found`,
     };
   }
 
+  const predicate = typeof expected === 'function' ? expected : (item: E) => expected.asymmetricMatch(item);
   let pass = false;
   if (Array.isArray(actual)) {
-    pass = actual.some(expected);
+    pass = actual.some(predicate);
   }
 
   return {
