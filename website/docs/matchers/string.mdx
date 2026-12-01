@@ -15,19 +15,6 @@ Use `.toBeString` when checking if a value is a `String`.
 });`}
 </TestFile>
 
-### .toBeHexadecimal(string)
-
-Use `.toBeHexadecimal` when checking if a value is a valid HTML hexadecimal color.
-
-<TestFile name="toBeHexadecimal">
-  {`test('passes when value is a valid hexadecimal', () => {
-  expect('#abc123').toBeHexadecimal();
-  expect('#FFF').toBeHexadecimal();
-  expect('#000000').toBeHexadecimal();
-  expect('#123ffg').not.toBeHexadecimal();
-});`}
-</TestFile>
-
 ### .toBeDateString(string)
 
 Use `.toBeDateString` when checking if a value is a valid date string.

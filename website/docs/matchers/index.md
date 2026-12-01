@@ -96,7 +96,6 @@ sidebar_position: 1
 ## [String](/docs/matchers/string)
 
 - [.toBeString()](/docs/matchers/string/#tobestring)
-- [.toBeHexadecimal(string)](/docs/matchers/string/#tobehexadecimalstring)
 - [.toBeDateString(string)](/docs/matchers/string/#tobedatestringstring)
 - [.toEqualCaseInsensitive(string)](/docs/matchers/string/#toequalcaseinsensitivestring)
 - [.toStartWith(prefix)](/docs/matchers/string/#tostartwithprefix)
