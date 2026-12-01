@@ -30,6 +30,18 @@ export const determinePropertyMessage = (actual: any, property: any, message = '
   return actual != null && Object.hasOwn(actual, property) ? actual[property] : message;
 };
 
+export interface AsymmetricMatcher {
+  asymmetricMatch: (other: unknown) => boolean;
+}
+
+export const isAsymmetricMatcher = (value: unknown): value is AsymmetricMatcher => {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    typeof (value as { asymmetricMatch?: unknown }).asymmetricMatch === 'function'
+  );
+};
+
 export interface JestMockOrSpy {
   _isMockFunction?: boolean;
   mock: {

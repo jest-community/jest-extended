@@ -6,12 +6,13 @@ import { TestFile } from '../../src/components/CustomSandpack';
 
 # .toSatisfy(predicate)
 
-Use `.toSatisfy` when you want to use a custom matcher by supplying a predicate function that returns a `Boolean`.
+Use `.toSatisfy` when you want to use a custom matcher by supplying a predicate function that returns a `Boolean` or an asymmetric matcher.
 
 <TestFile name="toSatisfy">
-  {`test('passes when value passes given predicate', () => {
+  {`test('passes when value passes given predicate or asymmetric matcher', () => {
   const greaterThanOneButNotThree = n => n > 1 && n !== 3;
   expect(100).toSatisfy(greaterThanOneButNotThree);
+  expect(100).toSatisfy(expect.any(Number));
   expect(0).not.toSatisfy(greaterThanOneButNotThree);
   expect(3).not.toSatisfy(greaterThanOneButNotThree);
 });`}
