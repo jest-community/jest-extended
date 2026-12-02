@@ -36,6 +36,13 @@ test('asymmetric and negated asymmetric assertions', () => {
   expect({ message: 'hello world' }).toEqual({ message: expect.not.toStartWith('goodbye') });
 });
 
+test('matches JSON strings in mock calls', () => {
+  const send = vi.fn();
+  send({ body: '{"name":"Ada","id":42}' });
+  expect(send).toHaveBeenCalledWith({ body: expect.jsonMatching({ id: expect.any(Number), name: 'Ada' }) });
+  expect('invalid JSON').toEqual(expect.not.jsonMatching(null));
+});
+
 test('array, number, object, and passing assertions', () => {
   expect([1, 2, 3]).toBeArrayOfSize(3);
   expect(4).toBeEven();

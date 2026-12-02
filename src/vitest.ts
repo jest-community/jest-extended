@@ -1,3 +1,4 @@
+export { jsonMatching } from './matchers/jsonMatching';
 export { pass } from './matchers/pass';
 export { toBeAfter } from './matchers/toBeAfter';
 export { toBeAfterOrEqualTo } from './matchers/toBeAfterOrEqualTo';
