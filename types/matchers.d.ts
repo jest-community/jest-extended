@@ -4,6 +4,11 @@ export interface AsymmetricMatcher {
 
 export interface CustomMatchers<R, Mock> {
   /**
+   * Matches a JSON string whose parsed value deeply equals the expected value, which may contain asymmetric matchers.
+   */
+  jsonMatching(expected: unknown): R;
+
+  /**
    * Note: Currently unimplemented
    * Passing assertion
    *
