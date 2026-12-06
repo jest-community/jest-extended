@@ -2,6 +2,27 @@ import { TestFile } from '../../src/components/CustomSandpack';
 
 # String
 
+### expect.jsonMatching(expected)
+
+Use `expect.jsonMatching(expected)` to match a JSON string inside another assertion, such as `toHaveBeenCalledWith`.
+The matcher compares the parsed value using deep equality, so JSON whitespace and object key order are ignored. The
+expected value can contain asymmetric matchers like `expect.any(Number)`. Use `expect.objectContaining` for a subset
+of an object's properties, or `expect.arrayContaining` for elements in any order.
+
+Invalid JSON and non-string values are treated as mismatches. Use `expect.not.jsonMatching(expected)` to match anything
+that fails the positive assertion, including invalid input. For a standalone assertion, use
+`expect(received).jsonMatching(expected)`.
+
+```js
+const fetchMock = jest.fn();
+fetchMock('/users', { body: '{"name":"Ada","id":42}' });
+
+expect(fetchMock).toHaveBeenCalledWith(
+  '/users',
+  expect.objectContaining({ body: expect.jsonMatching({ id: expect.any(Number), name: 'Ada' }) }),
+);
+```
+
 ### .toBeString()
 
 Use `.toBeString` when checking if a value is a `String`.

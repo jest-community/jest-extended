@@ -95,6 +95,7 @@ sidebar_position: 1
 
 ## [String](/docs/matchers/string)
 
+- [expect.jsonMatching(expected)](/docs/matchers/string/#expectjsonmatchingexpected)
 - [.toBeString()](/docs/matchers/string/#tobestring)
 - [.toBeDateString(string)](/docs/matchers/string/#tobedatestringstring)
 - [.toEqualCaseInsensitive(string)](/docs/matchers/string/#toequalcaseinsensitivestring)
