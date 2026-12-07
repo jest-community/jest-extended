@@ -1,4 +1,5 @@
 export { fail } from './fail';
+export { jsonMatching } from './jsonMatching';
 export { pass } from './pass';
 export { toBeAfter } from './toBeAfter';
 export { toBeAfterOrEqualTo } from './toBeAfterOrEqualTo';
