@@ -9,6 +9,15 @@ Received:
   <red>[1]</color>"
 `;
 
+exports[`.toIncludeSameMembers fails when actual is missing expected members 1`] = `
+"<dim>expect(</intensity><red>received</color><dim>).toIncludeSameMembers(</intensity><green>expected</color><dim>)</intensity>
+
+Expected list to have the same members.
+
+Missing:
+  <green>[4]</color>"
+`;
+
 exports[`.toIncludeSameMembers fails when actual is not an array 1`] = `
 "<dim>expect(</intensity><red>received</color><dim>).toIncludeSameMembers(</intensity><green>expected</color><dim>)</intensity>
 
@@ -16,6 +25,36 @@ Expected list to have the following members and no more:
   <green>Set {1}</color>
 Received:
   <red>[1, 2]</color>"
+`;
+
+exports[`.toIncludeSameMembers fails when arrays have both missing and extra members 1`] = `
+"<dim>expect(</intensity><red>received</color><dim>).toIncludeSameMembers(</intensity><green>expected</color><dim>)</intensity>
+
+Expected list to have the same members.
+
+<green>- Missing  - 1</color>
+<red>+ Extra    + 3</color>
+
+<dim>  Array [</intensity>
+<green>-   2,</color>
+<red>+   8,</color>
+<red>+   5,</color>
+<red>+   6,</color>
+<dim>  ]</intensity>"
+`;
+
+exports[`.toIncludeSameMembers fails when duplicate counts differ 1`] = `
+"<dim>expect(</intensity><red>received</color><dim>).toIncludeSameMembers(</intensity><green>expected</color><dim>)</intensity>
+
+Expected list to have the same members.
+
+<green>- Missing  - 1</color>
+<red>+ Extra    + 1</color>
+
+<dim>  Array [</intensity>
+<green>-   2,</color>
+<red>+   1,</color>
+<dim>  ]</intensity>"
 `;
 
 exports[`.toIncludeSameMembers fails when expected is not an array 1`] = `
@@ -30,17 +69,34 @@ Received:
 exports[`.toIncludeSameMembers fails when the arrays are not equal in length 1`] = `
 "<dim>expect(</intensity><red>received</color><dim>).toIncludeSameMembers(</intensity><green>expected</color><dim>)</intensity>
 
-Expected list to have the following members and no more:
-  <green>[1]</color>
-Received:
-  <red>[1, 2]</color>"
+Expected list to have the same members.
+
+Extra:
+  <red>[2]</color>"
+`;
+
+exports[`.toIncludeSameMembers fails with a diff for mismatched object members in large arrays 1`] = `
+"<dim>expect(</intensity><red>received</color><dim>).toIncludeSameMembers(</intensity><green>expected</color><dim>)</intensity>
+
+Expected list to have the same members.
+
+<green>- Missing  - 1</color>
+<red>+ Extra    + 1</color>
+
+<dim>  Array [</intensity>
+<dim>    Object {</intensity>
+<dim>      "i": 50,</intensity>
+<green>-     "value": "expected",</color>
+<red>+     "value": "unexpected",</color>
+<dim>    },</intensity>
+<dim>  ]</intensity>"
 `;
 
 exports[`toIncludeSameMembers with custom equality tester fails when custom equality does not match any of the values 1`] = `
 "<dim>expect(</intensity><red>received</color><dim>).toIncludeSameMembers(</intensity><green>expected</color><dim>)</intensity>
 
-Expected list to have the following members and no more:
-  <green>[1]</color>
-Received:
-  <red>[1]</color>"
+Expected list to have the same members.
+
+Missing: <green>[1]</color>
+Extra:   serializes to the same string"
 `;
