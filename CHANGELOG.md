@@ -1,5 +1,64 @@
 # jest-extended
 
+## 8.0.0
+
+### Major Changes
+
+- badf52a: Remove `.toBeHexadecimal()`, which only matched 3- and 6-digit CSS hex colors rather than general hexadecimal strings ([#196](https://github.com/jest-community/jest-extended/issues/196)). Use `expect(value).toMatch(/^#([a-f0-9]{6}|[a-f0-9]{3})$/i)` for CSS hex colors or `expect(value).toMatch(/^[a-f0-9]+$/i)` for general hexadecimal strings.
+- c137116: Stop coercing inputs in `toBeInteger`, `toBeNaN`, and `toBeInRange`.
+
+  `toBeInteger` now accepts only integer Number primitives and BigInt primitives.
+  Numeric strings, boxed numbers, arrays, and other objects no longer pass.
+  `toBeNaN` now accepts only the actual `NaN` value, rather than values that become
+  `NaN` after conversion. BigInts and Symbols produce normal assertion failures
+  instead of coercion errors. Negated assertions follow the same strict semantics.
+
+  `toBeInRange` now requires each array element to be a Number or BigInt primitive
+  that satisfies the inclusive lower and exclusive upper bounds. It rejects numeric
+  strings, objects, `null`, `undefined`, `NaN`, and sparse array holes instead of
+  coercing or silently accepting them. Mixed Number and BigInt values remain
+  supported without conversion to Number. Empty arrays still pass.
+
+  If conversion is intended, make it explicit with `Number(value)` before asserting,
+  for example `expect(Number('42')).toBeInteger()` or
+  `expect(Number('not a number')).toBeNaN()`. For arrays, convert elements explicitly,
+  for example `expect(values.map(Number)).toBeInRange(0, 10)`.
+
+### Minor Changes
+
+- 128f4a9: Add a dedicated `jest-extended/vitest.js` entry point for Vitest 5 with compatible matcher declarations and registration types. It preserves Vitest's overlapping matchers and does not require Jest ambient types, a registration cast, or `skipLibCheck`.
+- 8ae7f89: Add `expect.jsonMatching(expected)` to compare parsed JSON strings within mock calls and other nested assertions ([#208](https://github.com/jest-community/jest-extended/issues/208)).
+- ff5f0d4: Allow `.toSatisfy()`, `.toSatisfyAll()`, and `.toSatisfyAny()` to accept asymmetric matchers (such as `expect.any(Number)` or `expect.toBeObject()`) in addition to predicate functions ([#182](https://github.com/jest-community/jest-extended/issues/182)).
+
+### Patch Changes
+
+- 13979c4: Add TypeScript declaration file (`all.d.ts`) for `jest-extended/all` to resolve TS7016 when importing `jest-extended/all` in TypeScript files.
+- 590a5f5: Type jest-extended matchers on `expect` from `@jest/globals` on Jest 28 and newer, without requiring `@types/jest`. On Jest 27, use the exported `Jest27Expect` type with the imported `expect`.
+- 6b132ad: Add regression coverage for `null` and `undefined` inputs in `toContainAnyKeys`, `toContainKey`, and `toContainKeys`. ([#885](https://github.com/jest-community/jest-extended/pull/885))
+- 5414886: Use explicit types in the internal helpers for `toHaveBeenCalledBefore` and `toHaveBeenCalledAfter`. ([#876](https://github.com/jest-community/jest-extended/pull/876))
+- 188bf2b: Reduce work when extracting object entries and values in `toContainAnyEntries`, `toContainAnyValues`, `toContainValue`, `toContainAllValues`, and `toContainValues`. ([#879](https://github.com/jest-community/jest-extended/pull/879))
+- 0bdff18: Speed up `toIncludeAllPartialMembers` by reading each expected object's entries once per assertion instead of once per candidate. ([#881](https://github.com/jest-community/jest-extended/pull/881))
+- 4743746: Restrict Jest's inverse asymmetric matcher types to matchers supported at runtime. TypeScript now rejects `expect.not.anything()` while continuing to allow custom inverse matchers.
+- b30a8fc: Fix Map, Set and other iterable comparisons in equals-based matchers so they compare values by their entries instead of only their enumerable own properties
+- e309bde: Fix the Changesets workflow input so the release job can run the npm publish command. ([#980](https://github.com/jest-community/jest-extended/pull/980))
+- b064783: Convert `types/index.d.ts` from an ambient script into a proper TypeScript module using `declare global` and `export = matchers` to resolve TS2306 (`is not a module`) errors.
+- 48f5ba0: Handle empty strings safely when formatting colored matcher diffs. ([#882](https://github.com/jest-community/jest-extended/pull/882))
+- e928e3e: Improve `toIncludeSameMembers` failure messages by reporting only missing and extra members (with a diff when both are present).
+- 7d41bd3: Match literal substrings in `toIncludeRepeated` so regular expression characters are counted correctly and cannot cause syntax errors.
+
+  If you previously passed `[.]` to count literal dots, pass `.` instead. The matcher now treats `[.]` as a literal three-character substring.
+
+- 5b1b760: Add the project homepage and issue tracker to the published npm package metadata. ([#928](https://github.com/jest-community/jest-extended/pull/928))
+- 751ff51: Include the resolved or rejected value in failure messages for `toResolve` and `toReject`.
+- 7f50f06: Fix own-property checks in key and entry matchers so they handle `null`, `undefined`, and objects with a missing or shadowed `hasOwnProperty`. ([#878](https://github.com/jest-community/jest-extended/pull/878))
+- c2889dd: Fix `toContainAllValues`, `toContainAllKeys` and `toContainAllEntries` passing when duplicates hide a missing element.
+- ef9d2c2: Fix `toBeInteger` throwing a TypeError for BigInt values.
+- ecb7c55: Fix `toBeEmpty` throwing a TypeError for `null` and `undefined`. These values now produce a normal assertion failure, and `.not.toBeEmpty()` passes.
+- 5cdbda0: Fix `toContainAllKeys` throwing a `TypeError` for `null`/`undefined` and print the raw received value in failure messages for non-object inputs
+- f6bfebf: Fix `toBeNegative` to reject `-Infinity`, matching its documented behavior and `toBePositive`'s handling of `Infinity`.
+- 273b7c1: Improve toHaveBeenCalledExactlyOnceWith messages
+- b36780b: Check that the predicate is a function before calling it in `toSatisfy`, `toSatisfyAll`, and `toSatisfyAny`. ([#877](https://github.com/jest-community/jest-extended/pull/877))
+
 ## 7.0.0
 
 ### Major Changes
