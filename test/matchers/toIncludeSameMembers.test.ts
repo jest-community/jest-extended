@@ -21,6 +21,27 @@ describe('.toIncludeSameMembers', () => {
     expect(() => expect([1, 2]).toIncludeSameMembers([1])).toThrowErrorMatchingSnapshot();
   });
 
+  test('fails when actual is missing expected members', () => {
+    expect(() => expect([2, 3, 1]).toIncludeSameMembers([1, 2, 3, 4])).toThrowErrorMatchingSnapshot();
+  });
+
+  test('fails when arrays have both missing and extra members', () => {
+    expect(() => expect([3, 1, 8, 5, 6]).toIncludeSameMembers([1, 2, 3])).toThrowErrorMatchingSnapshot();
+  });
+
+  test('fails with a diff for mismatched object members in large arrays', () => {
+    const expected = Array.from({ length: 100 }, (_, i) => ({ i, value: 'expected' }));
+    const actual = [...expected];
+    actual[50] = { i: 51, value: 'expected' };
+    actual[51] = { i: 50, value: 'unexpected' };
+
+    expect(() => expect(actual).toIncludeSameMembers(expected)).toThrowErrorMatchingSnapshot();
+  });
+
+  test('fails when duplicate counts differ', () => {
+    expect(() => expect([1, 1, 2]).toIncludeSameMembers([1, 2, 2])).toThrowErrorMatchingSnapshot();
+  });
+
   test('fails when expected is not an array', () => {
     expect(() => expect(new Set([1, 2])).toIncludeSameMembers([1])).toThrowErrorMatchingSnapshot();
   });
