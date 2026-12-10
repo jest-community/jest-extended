@@ -5,6 +5,7 @@ const findMemberDiff = (
   equals: (a: unknown, b: unknown) => boolean,
   actual: readonly unknown[],
   expected: readonly unknown[],
+  stopOnFirstMissing = false,
 ) => {
   const extra = [...actual];
   const missing: unknown[] = [];
@@ -13,6 +14,9 @@ const findMemberDiff = (
     const index = extra.findIndex(actualItem => equals(expectedItem, actualItem));
     if (index === -1) {
       missing.push(expectedItem);
+      if (stopOnFirstMissing) {
+        break;
+      }
     } else {
       extra.splice(index, 1);
     }
@@ -31,7 +35,7 @@ export function toIncludeSameMembers<E = unknown>(this: MatcherContext, actual: 
   let memberDiff: { missing: unknown[]; extra: unknown[] } | undefined;
   let pass = false;
   if (bothArrays && actual.length === expected.length) {
-    memberDiff = findMemberDiff(equals, actual, expected);
+    memberDiff = findMemberDiff(equals, actual, expected, Boolean(this.isNot));
     pass = memberDiff.missing.length === 0;
   }
 
