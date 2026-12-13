@@ -1,7 +1,7 @@
 import type { MatcherContext } from 'src/utils';
 
 export function toBeExtensible(this: MatcherContext, actual: unknown) {
-  const { matcherHint, printExpected, printReceived } = this.utils;
+  const { matcherHint, printReceived } = this.utils;
 
   const pass = Object.isExtensible(actual);
 
@@ -12,7 +12,7 @@ export function toBeExtensible(this: MatcherContext, actual: unknown) {
         ? matcherHint('.not.toBeExtensible', 'received', '') +
           '\n\n' +
           'Expected value to not be extensible received:\n' +
-          `  ${printExpected(actual)}\n`
+          `  ${printReceived(actual)}\n`
         : matcherHint('.toBeExtensible', 'received', '') +
           '\n\n' +
           'Expected value to be extensible received:\n' +

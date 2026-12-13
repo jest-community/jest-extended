@@ -4,7 +4,7 @@ exports[`.not.toBeExtensible fails when given an extensible object: () => { } 1`
 "<dim>expect(</intensity><red>received</color><dim>).not.toBeExtensible()</intensity>
 
 Expected value to not be extensible received:
-  <green>[Function anonymous]</color>
+  <red>[Function anonymous]</color>
 "
 `;
 
@@ -12,7 +12,7 @@ exports[`.not.toBeExtensible fails when given an extensible object: [] 1`] = `
 "<dim>expect(</intensity><red>received</color><dim>).not.toBeExtensible()</intensity>
 
 Expected value to not be extensible received:
-  <green>[]</color>
+  <red>[]</color>
 "
 `;
 
@@ -20,7 +20,7 @@ exports[`.not.toBeExtensible fails when given an extensible object: {} 1`] = `
 "<dim>expect(</intensity><red>received</color><dim>).not.toBeExtensible()</intensity>
 
 Expected value to not be extensible received:
-  <green>{}</color>
+  <red>{}</color>
 "
 `;
 

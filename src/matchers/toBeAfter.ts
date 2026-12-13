@@ -1,7 +1,7 @@
 import type { MatcherContext } from 'src/utils';
 
 export function toBeAfter(this: MatcherContext, actual: unknown, after: Date) {
-  const { printReceived, matcherHint } = this.utils;
+  const { printExpected, printReceived, matcherHint } = this.utils;
 
   const pass = actual instanceof Date && actual > after;
 
@@ -11,11 +11,11 @@ export function toBeAfter(this: MatcherContext, actual: unknown, after: Date) {
       pass
         ? matcherHint('.not.toBeAfter', 'received', '') +
           '\n\n' +
-          `Expected date to be after ${printReceived(after)} but received:\n` +
+          `Expected date to be after ${printExpected(after)} but received:\n` +
           `  ${printReceived(actual)}`
         : matcherHint('.toBeAfter', 'received', '') +
           '\n\n' +
-          `Expected date to be after ${printReceived(after)} but received:\n` +
+          `Expected date to be after ${printExpected(after)} but received:\n` +
           `  ${printReceived(actual)}`,
   };
 }
