@@ -88,34 +88,34 @@ declare global {
       toBeBigInt(): R;
 
       /**
-       * Use `.toIncludeAllMembers` when checking if an `Array` contains all the same members of a given set.
-       * @param {Array.<*>} members
+       * Use `.toIncludeAllMembers` when checking if an `Array` or non-string `Iterable` contains all of the same members of a given set.
+       * @param {Iterable.<*>} members
        */
-      toIncludeAllMembers<E = unknown>(members: readonly E[] | E): R;
+      toIncludeAllMembers<E = unknown>(members: Iterable<E> & object): R;
 
       /**
-       * Use `.toIncludeAllPartialMembers` when checking if an `Array` contains all the same partial members of a given set.
-       * @param {Array.<*>} members
+       * Use `.toIncludeAllPartialMembers` when checking if an `Array` or non-string `Iterable` contains all of the same partial members of a given set.
+       * @param {Iterable.<*>} members
        */
-      toIncludeAllPartialMembers<E = unknown>(members: readonly E[] | E): R;
+      toIncludeAllPartialMembers<E = unknown>(members: Iterable<E> & object): R;
 
       /**
-       * Use `.toIncludeSamePartialMembers` when checking if an `Array` contains exactly the same partial members as a given set, in any order
-       * @param {Array.<*>} members
+       * Use `.toIncludeSamePartialMembers` when checking if an `Array` or non-string `Iterable` contains exactly the same partial members as a given set, in any order.
+       * @param {Iterable.<*>} members
        */
-      toIncludeSamePartialMembers<E = unknown>(members: readonly E[]): R;
+      toIncludeSamePartialMembers<E = unknown>(members: Iterable<E> & object): R;
 
       /**
-       * Use `.toIncludeAnyMembers` when checking if an `Array` contains any of the members of a given set.
-       * @param {Array.<*>} members
+       * Use `.toIncludeAnyMembers` when checking if an `Array` or non-string `Iterable` contains any of the members of a given set.
+       * @param {Iterable.<*>} members
        */
-      toIncludeAnyMembers<E = unknown>(members: readonly E[] | E): R;
+      toIncludeAnyMembers<E = unknown>(members: Iterable<E> & object): R;
 
       /**
-       * Use `.toIncludeSameMembers` when checking if two arrays contain equal values, in any order.
-       * @param {Array.<*>} members
+       * Use `.toIncludeSameMembers` when checking if two `Array`s or non-string `Iterable`s contain equal values, in any order.
+       * @param {Iterable.<*>} members
        */
-      toIncludeSameMembers<E = unknown>(members: readonly E[]): R;
+      toIncludeSameMembers<E = unknown>(members: Iterable<E> & object): R;
 
       /**
        * Use `.toPartiallyContain` when checking if any array value matches the partial member.

@@ -18,6 +18,31 @@ describe('.toIncludeAnyMembers', () => {
     expect([shallow]).toIncludeAnyMembers([shallow, deep]);
   });
 
+  test('passes for non-string iterables', () => {
+    expect(new Set([2, 3])).toIncludeAnyMembers([1, 2, 3]);
+    expect(new Set([1, 2, 3])).toIncludeAnyMembers(new Set([3, 4]));
+    expect(
+      new Map([
+        ['a', 1],
+        ['b', 2],
+      ]),
+    ).toIncludeAnyMembers([
+      ['b', 2],
+      ['c', 3],
+    ]);
+    expect(
+      new Map([
+        ['a', 1],
+        ['b', 2],
+      ]),
+    ).toIncludeAnyMembers(new Map([['a', 1]]));
+    function* gen() {
+      yield 2;
+      yield 3;
+    }
+    expect(gen()).toIncludeAnyMembers([1, 2]);
+  });
+
   test('fails when given array does not contain any members ', () => {
     expect(() => expect([4, 5, 6]).toIncludeAnyMembers([1, 2, 3])).toThrowErrorMatchingSnapshot();
   });
@@ -27,7 +52,14 @@ describe('.toIncludeAnyMembers', () => {
   });
 
   test('fails when expected object does not contain array value', () => {
+    // @ts-expect-error this is intentional for the test
     expect(() => expect([1, 2, 3]).toIncludeAnyMembers('world')).toThrowErrorMatchingSnapshot();
+  });
+
+  test('does not match strings as iterables', () => {
+    expect('world').not.toIncludeAnyMembers(['w']);
+    // @ts-expect-error this is intentional for the test
+    expect(['w']).not.toIncludeAnyMembers('world');
   });
 });
 

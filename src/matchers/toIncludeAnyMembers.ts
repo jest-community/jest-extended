@@ -1,15 +1,21 @@
-import type { MatcherContext } from 'src/utils';
-import { contains } from 'src/utils';
+import type { MatcherContext, NonStringIterable } from 'src/utils';
+import { contains, toArray } from 'src/utils';
 
-export function toIncludeAnyMembers<E = unknown>(this: MatcherContext, actual: unknown, expected: readonly E[] | E) {
+export function toIncludeAnyMembers<E = unknown>(
+  this: MatcherContext,
+  actual: unknown,
+  expected: NonStringIterable<E>,
+) {
   const { printReceived, printExpected, matcherHint } = this.utils;
 
   const equalityTesters = [...(this.customTesters ?? []), this.utils.iterableEquality];
+  const actualArray = toArray(actual);
+  const expectedArray = actualArray && toArray(expected);
 
   const pass =
-    Array.isArray(actual) &&
-    Array.isArray(expected) &&
-    expected.some(member => contains((a, b) => this.equals(a, b, equalityTesters), actual, member));
+    actualArray != null &&
+    expectedArray != null &&
+    expectedArray.some(member => contains((a, b) => this.equals(a, b, equalityTesters), actualArray, member));
 
   return {
     pass,

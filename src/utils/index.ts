@@ -22,8 +22,25 @@ export interface MatcherContext {
   utils: MatcherUtils;
 }
 
-export const contains = (equals: (a: unknown, b: unknown) => boolean, list: any, value: any) => {
-  return list.findIndex((item: any) => equals(item, value)) > -1;
+export type NonStringIterable<E = unknown> = Iterable<E> & object;
+
+export const toArray = (value: unknown): readonly unknown[] | undefined => {
+  if (Array.isArray(value)) {
+    return value;
+  }
+  if (
+    value != null &&
+    typeof value !== 'string' &&
+    !(value instanceof String) &&
+    typeof (value as Iterable<unknown>)[Symbol.iterator] === 'function'
+  ) {
+    return Array.from(value as Iterable<unknown>);
+  }
+  return undefined;
+};
+
+export const contains = (equals: (a: unknown, b: unknown) => boolean, list: readonly unknown[], value: unknown) => {
+  return list.findIndex(item => equals(item, value)) > -1;
 };
 
 export const determinePropertyMessage = (actual: any, property: any, message = 'Not Accessible') => {
