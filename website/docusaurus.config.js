@@ -1,8 +1,9 @@
 // @ts-check
 // Note: type annotations allow type checking and IDEs autocompletion
 
-const lightCodeTheme = require('prism-react-renderer/themes/github');
-const darkCodeTheme = require('prism-react-renderer/themes/dracula');
+import {themes} from 'prism-react-renderer';
+const lightCodeTheme = themes.github;
+const darkCodeTheme = themes.dracula;
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
@@ -98,12 +99,12 @@ const config = {
             title: 'Community',
             items: [
               {
-                label: 'Jest Twitter',
-                href: 'https://twitter.com/fbjest',
+                label: 'Jest X',
+                href: 'https://x.com/jestjs_',
               },
               {
-                label: 'Matt Phillips Twitter',
-                href: 'https://twitter.com/mattphillipsio',
+                label: 'Matt Phillips X',
+                href: 'https://x.com/mattphillipsio',
               },
               {
                 label: 'Jest-community Github Org',

@@ -1,0 +1,73 @@
+import type { JestMockOrSpy, MatcherContext, MatcherUtils } from 'src/utils';
+import { isJestMockOrSpy } from 'src/utils';
+
+export function toHaveBeenCalledBefore(
+  this: MatcherContext,
+  actual: unknown,
+  expected: JestMockOrSpy,
+  failIfNoSecondInvocation: boolean = true,
+) {
+  const { printReceived, printExpected, matcherHint } = this.utils;
+
+  if (!isJestMockOrSpy(actual)) {
+    return { pass: false, message: mockCheckFailMessage(this.utils, actual, true) };
+  }
+
+  if (!isJestMockOrSpy(expected)) {
+    return { pass: false, message: mockCheckFailMessage(this.utils, expected, false) };
+  }
+
+  let pass = false;
+  let firstInvocationCallOrder = null;
+  let secondInvocationCallOrder = null;
+  firstInvocationCallOrder = actual.mock.invocationCallOrder;
+  secondInvocationCallOrder = expected.mock.invocationCallOrder;
+  pass = predicate(firstInvocationCallOrder, secondInvocationCallOrder, failIfNoSecondInvocation);
+
+  return {
+    pass,
+    message: () =>
+      pass
+        ? matcherHint('.not.toHaveBeenCalledBefore') +
+          '\n\n' +
+          'Expected first mock to not have been called before, invocationCallOrder:\n' +
+          `  ${printExpected(firstInvocationCallOrder)}\n` +
+          'Received second mock with invocationCallOrder:\n' +
+          `  ${printReceived(secondInvocationCallOrder)}`
+        : matcherHint('.toHaveBeenCalledBefore') +
+          '\n\n' +
+          'Expected first mock to have been called before, invocationCallOrder:\n' +
+          `  ${printExpected(firstInvocationCallOrder)}\n` +
+          'Received second mock with invocationCallOrder:\n' +
+          `  ${printReceived(secondInvocationCallOrder)}`,
+  };
+}
+
+const mockCheckFailMessage = (utils: MatcherUtils, value: unknown, isReceivedValue: boolean) => () => {
+  const valueKind = isReceivedValue ? 'Received' : 'Expected';
+  const valueKindPrintFunc = isReceivedValue ? utils.printReceived : utils.printExpected;
+
+  return (
+    utils.matcherHint('.toHaveBeenCalledBefore') +
+    '\n\n' +
+    `Matcher error: ${valueKindPrintFunc(valueKind.toLowerCase())} must be a mock or spy function` +
+    '\n\n' +
+    utils.printWithType(valueKind, value, valueKindPrintFunc)
+  );
+};
+
+const smallest = (ns: number[]) => ns.reduce((acc: number, n: number) => (acc < n ? acc : n));
+
+const predicate = (
+  firstInvocationCallOrder: number[],
+  secondInvocationCallOrder: number[],
+  failIfNoSecondInvocation: boolean,
+) => {
+  if (firstInvocationCallOrder.length === 0) return false;
+  if (secondInvocationCallOrder.length === 0) return !failIfNoSecondInvocation;
+
+  const firstSmallest = smallest(firstInvocationCallOrder);
+  const secondSmallest = smallest(secondInvocationCallOrder);
+
+  return firstSmallest < secondSmallest;
+};
