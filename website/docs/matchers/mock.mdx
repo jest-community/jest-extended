@@ -61,3 +61,25 @@ Use `.toHaveBeenCalledExactlyOnceWith` to check if a `Mock` was called exactly o
 });`}
 
 </TestFile>
+
+### .toHaveThrown(expected?)
+
+Use `.toHaveThrown` when checking if a `Mock` threw an error, optionally matching an expected error constructor, message substring, `RegExp`, `Error` instance, asymmetric matcher, or thrown value.
+
+<TestFile name="toHaveThrown">
+  {`test('passes if mock threw an error', () => {
+  const mock = jest.fn(() => {
+    throw new TypeError('boom');
+  });\n
+  expect(mock).not.toHaveThrown();
+  try {
+    mock();
+  } catch {
+    // ignore
+  }
+  expect(mock).toHaveThrown();
+  expect(mock).toHaveThrown(TypeError);
+  expect(mock).toHaveThrown('boom');
+});`}
+
+</TestFile>

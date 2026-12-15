@@ -59,11 +59,17 @@ export const isAsymmetricMatcher = (value: unknown): value is AsymmetricMatcher 
   );
 };
 
+export interface JestMockResult {
+  type: 'return' | 'throw' | 'incomplete';
+  value: unknown;
+}
+
 export interface JestMockOrSpy {
   _isMockFunction?: boolean;
   mock: {
     calls: unknown[][];
     invocationCallOrder: number[];
+    results: JestMockResult[];
   };
 }
 

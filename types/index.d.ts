@@ -201,6 +201,13 @@ declare global {
       toHaveBeenCalledExactlyOnceWith(...args: unknown[]): R;
 
       /**
+       * Use `.toHaveThrown` when checking if a `Mock` threw an error.
+       *
+       * @param {*} [expected]
+       */
+      toHaveThrown(expected?: unknown): R;
+
+      /**
        * Use `.toBeNumber` when checking if a value is a `Number` or `BigInt`.
        */
       toBeNumber(): R;
