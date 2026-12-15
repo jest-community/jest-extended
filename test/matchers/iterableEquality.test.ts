@@ -105,6 +105,31 @@ describe('matchers comparing iterables', () => {
       () => expect([{ key: map }]).toIncludeSamePartialMembers([{ key: equalMap }]),
       () => expect([{ key: map }]).toIncludeSamePartialMembers([{ key: differentMap }]),
     ],
+    [
+      'toHaveThrown',
+      () => {
+        const mock = jest.fn(() => {
+          throw map;
+        });
+        try {
+          mock();
+        } catch {
+          // Expected throw
+        }
+        expect(mock).toHaveThrown(equalMap);
+      },
+      () => {
+        const mock = jest.fn(() => {
+          throw map;
+        });
+        try {
+          mock();
+        } catch {
+          // Expected throw
+        }
+        expect(mock).toHaveThrown(differentMap);
+      },
+    ],
   ];
 
   test.each(cases)('%s distinguishes Maps by their entries', (_name, passAssertion, failAssertion) => {

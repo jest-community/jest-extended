@@ -97,6 +97,22 @@ test('exactly-once mock assertions show a diff for mismatched arguments', () => 
   );
 });
 
+test('mock thrown assertions work with Vitest mocks', () => {
+  const mock = vi.fn(() => {
+    throw new TypeError('boom');
+  });
+  expect(mock).not.toHaveThrown();
+  try {
+    mock();
+  } catch {
+    // Expected throw
+  }
+  expect(mock).toHaveThrown();
+  expect(mock).toHaveThrown(TypeError);
+  expect(mock).toHaveThrown('boom');
+  expect(mock).not.toHaveThrown(RangeError);
+});
+
 test('native membership retains Set support', () => {
   expect('hello').toBeOneOf(new Set(['hello', 'world']));
   expect({ message: 'hello' }).toEqual({ message: expect.toBeOneOf(new Set(['hello', 'world'])) });
