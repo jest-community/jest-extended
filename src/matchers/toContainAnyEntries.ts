@@ -12,7 +12,8 @@ export function toContainAnyEntries<E = unknown>(
 
   let pass = false;
   if (typeof actual === 'object' && actual !== null && !Array.isArray(actual)) {
-    pass = expected.some(entry => containsEntry((a, b) => this.equals(a, b, equalityTesters), actual, entry));
+    const equals = (a: unknown, b: unknown) => this.equals(a, b, equalityTesters);
+    pass = expected.some(entry => containsEntry(equals, actual, entry));
   }
 
   return {

@@ -56,19 +56,15 @@ describe('.not.toContainAnyEntries', () => {
   });
 
   test('passes when actual is not an object', () => {
-    expect(() =>
-      expect(null).not.toContainAllEntries([
-        ['a', 'qux'],
-        ['a', 'foo'],
-      ]),
-    );
+    expect(null).not.toContainAnyEntries([
+      ['a', 'qux'],
+      ['a', 'foo'],
+    ]);
 
-    expect(() =>
-      expect(42).not.toContainAllEntries([
-        ['a', 'qux'],
-        ['a', 'foo'],
-      ]),
-    );
+    expect(42).not.toContainAnyEntries([
+      ['a', 'qux'],
+      ['a', 'foo'],
+    ]);
   });
 });
 
