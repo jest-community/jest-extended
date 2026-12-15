@@ -1,7 +1,11 @@
-import type { MatcherContext } from 'src/utils';
-import { containsEntry } from '../utils';
+import type { MatcherContext, NonStringIterable } from 'src/utils';
+import { containsEntry, toArray } from '../utils';
 
-export function toIncludeSamePartialMembers<E = unknown>(this: MatcherContext, actual: unknown, expected: E) {
+export function toIncludeSamePartialMembers<E = unknown>(
+  this: MatcherContext,
+  actual: unknown,
+  expected: NonStringIterable<E>,
+) {
   const { printReceived, printExpected, matcherHint } = this.utils;
 
   const equalityTesters = [...(this.customTesters ?? []), this.utils.iterableEquality];
@@ -27,18 +31,21 @@ export function toIncludeSamePartialMembers<E = unknown>(this: MatcherContext, a
   };
 }
 
-const predicate = (equals: (a: unknown, b: unknown) => boolean, actual: unknown, expected: any) => {
-  if (!Array.isArray(actual) || !Array.isArray(expected) || actual.length !== expected.length) {
+const predicate = (equals: (a: unknown, b: unknown) => boolean, actual: unknown, expected: unknown) => {
+  const actualArray = toArray(actual);
+  const expectedArray = actualArray && toArray(expected);
+
+  if (actualArray == null || expectedArray == null || actualArray.length !== expectedArray.length) {
     return false;
   }
 
-  const remaining = expected.reduce((remaining, expectedPartial) => {
+  const remaining = expectedArray.reduce<readonly unknown[] | null>((remaining, expectedPartial) => {
     if (remaining === null) {
       return remaining;
     }
 
-    const index = remaining.findIndex((actualValue: any) =>
-      Object.entries(expectedPartial).every(entry => containsEntry(equals, actualValue, entry)),
+    const index = remaining.findIndex(actualValue =>
+      Object.entries(expectedPartial as object).every(entry => containsEntry(equals, actualValue, entry)),
     );
 
     if (index === -1) {
@@ -46,7 +53,7 @@ const predicate = (equals: (a: unknown, b: unknown) => boolean, actual: unknown,
     }
 
     return remaining.slice(0, index).concat(remaining.slice(index + 1));
-  }, actual);
+  }, actualArray);
 
   return !!remaining && remaining.length === 0;
 };

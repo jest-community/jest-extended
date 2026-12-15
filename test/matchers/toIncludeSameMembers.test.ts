@@ -17,6 +17,39 @@ describe('.toIncludeSameMembers', () => {
     expect([{ foo: 'bar' }, { baz: 'qux' }]).toIncludeSameMembers([{ baz: 'qux' }, { foo: 'bar' }]);
   });
 
+  test('passes for non-string iterables', () => {
+    expect(new Set()).toIncludeSameMembers([]);
+    expect(new Set([1, 2, 3])).toIncludeSameMembers([3, 1, 2]);
+    expect([1, 2, 3]).toIncludeSameMembers(new Set([3, 1, 2]));
+    expect(new Set([1, 2, 3])).toIncludeSameMembers(new Set([3, 1, 2]));
+    expect(
+      new Map([
+        ['a', 1],
+        ['b', 2],
+      ]),
+    ).toIncludeSameMembers([
+      ['b', 2],
+      ['a', 1],
+    ]);
+    expect(
+      new Map([
+        ['a', 1],
+        ['b', 2],
+      ]),
+    ).toIncludeSameMembers(
+      new Map([
+        ['b', 2],
+        ['a', 1],
+      ]),
+    );
+    function* gen() {
+      yield 1;
+      yield 2;
+      yield 3;
+    }
+    expect(gen()).toIncludeSameMembers([3, 1, 2]);
+  });
+
   test('fails when the arrays are not equal in length', () => {
     expect(() => expect([1, 2]).toIncludeSameMembers([1])).toThrowErrorMatchingSnapshot();
   });
@@ -42,13 +75,19 @@ describe('.toIncludeSameMembers', () => {
     expect(() => expect([1, 1, 2]).toIncludeSameMembers([1, 2, 2])).toThrowErrorMatchingSnapshot();
   });
 
-  test('fails when expected is not an array', () => {
-    expect(() => expect(new Set([1, 2])).toIncludeSameMembers([1])).toThrowErrorMatchingSnapshot();
+  test('fails when actual is not an iterable', () => {
+    expect(() => expect(4).toIncludeSameMembers([1])).toThrowErrorMatchingSnapshot();
   });
 
-  test('fails when actual is not an array', () => {
+  test('fails when expected is not an iterable', () => {
     // @ts-expect-error this is intentional for the test
-    expect(() => expect([1, 2]).toIncludeSameMembers(new Set([1]))).toThrowErrorMatchingSnapshot();
+    expect(() => expect([1, 2]).toIncludeSameMembers(4)).toThrowErrorMatchingSnapshot();
+  });
+
+  test('does not match strings as iterables', () => {
+    expect('abc').not.toIncludeSameMembers(['a', 'b', 'c']);
+    // @ts-expect-error this is intentional for the test
+    expect(['a', 'b', 'c']).not.toIncludeSameMembers('abc');
   });
 });
 

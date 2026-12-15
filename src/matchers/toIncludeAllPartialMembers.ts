@@ -1,21 +1,23 @@
-import type { MatcherContext } from 'src/utils';
-import { containsEntry } from 'src/utils';
+import type { MatcherContext, NonStringIterable } from 'src/utils';
+import { containsEntry, toArray } from 'src/utils';
 
 export function toIncludeAllPartialMembers<E = unknown>(
   this: MatcherContext,
   actual: unknown,
-  expected: readonly E[] | E,
+  expected: NonStringIterable<E>,
 ) {
   const { printReceived, printExpected, matcherHint } = this.utils;
 
   const equalityTesters = [...(this.customTesters ?? []), this.utils.iterableEquality];
+  const actualArray = toArray(actual);
+  const expectedArray = actualArray && toArray(expected);
 
   const pass =
-    Array.isArray(actual) &&
-    Array.isArray(expected) &&
-    expected.every(partial => {
-      const entries = Object.entries(partial);
-      return actual.some(value =>
+    actualArray != null &&
+    expectedArray != null &&
+    expectedArray.every(partial => {
+      const entries = Object.entries(partial as object);
+      return actualArray.some(value =>
         entries.every(entry => containsEntry((a, b) => this.equals(a, b, equalityTesters), value, entry)),
       );
     });

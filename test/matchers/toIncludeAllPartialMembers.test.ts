@@ -7,6 +7,16 @@ describe('.toIncludeAllPartialMembers', () => {
     expect([{ hello: 'world' }, { foo: 'bar', baz: 'qux' }]).toIncludeAllPartialMembers([{ foo: 'bar' }]);
   });
 
+  test('passes for non-string iterables', () => {
+    expect(new Set([{ hello: 'world' }, { foo: 'bar', baz: 'qux' }])).toIncludeAllPartialMembers([{ foo: 'bar' }]);
+    expect([{ hello: 'world' }, { foo: 'bar', baz: 'qux' }]).toIncludeAllPartialMembers(new Set([{ foo: 'bar' }]));
+    function* gen() {
+      yield { hello: 'world' };
+      yield { foo: 'bar', baz: 'qux' };
+    }
+    expect(gen()).toIncludeAllPartialMembers([{ foo: 'bar' }]);
+  });
+
   test('fails when array values do not contain any of the members of the set', () => {
     expect(() =>
       expect([{ hello: 'world' }, { foo: 'bar', baz: 'qux' }]).toIncludeAllPartialMembers([{ foo: 'qux' }]),
@@ -19,8 +29,15 @@ describe('.toIncludeAllPartialMembers', () => {
 
   test('fails when expected object is not an array', () => {
     expect(() =>
+      // @ts-expect-error this is intentional for the test
       expect([{ hello: 'world' }, { foo: 'bar', baz: 'qux' }]).toIncludeAllPartialMembers(1),
     ).toThrowErrorMatchingSnapshot();
+  });
+
+  test('does not match strings as iterables', () => {
+    expect('abc').not.toIncludeAllPartialMembers([{}]);
+    // @ts-expect-error this is intentional for the test
+    expect([{ a: 1 }]).not.toIncludeAllPartialMembers('a');
   });
 });
 

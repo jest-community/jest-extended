@@ -1,5 +1,6 @@
 import { printDiffOrStringify } from 'jest-matcher-utils';
-import type { MatcherContext } from 'src/utils';
+import type { MatcherContext, NonStringIterable } from 'src/utils';
+import { toArray } from 'src/utils';
 
 const findMemberDiff = (
   equals: (a: unknown, b: unknown) => boolean,
@@ -25,17 +26,23 @@ const findMemberDiff = (
   return { missing, extra };
 };
 
-export function toIncludeSameMembers<E = unknown>(this: MatcherContext, actual: unknown, expected: readonly E[]) {
+export function toIncludeSameMembers<E = unknown>(
+  this: MatcherContext,
+  actual: unknown,
+  expected: NonStringIterable<E>,
+) {
   const { printReceived, printExpected, matcherHint } = this.utils;
 
   const equalityTesters = [...(this.customTesters ?? []), this.utils.iterableEquality];
   const equals = (a: unknown, b: unknown) => this.equals(a, b, equalityTesters);
-  const bothArrays = Array.isArray(actual) && Array.isArray(expected);
+  const actualArray = toArray(actual);
+  const expectedArray = actualArray && toArray(expected);
+  const bothIterables = actualArray != null && expectedArray != null;
 
   let memberDiff: { missing: unknown[]; extra: unknown[] } | undefined;
   let pass = false;
-  if (bothArrays && actual.length === expected.length) {
-    memberDiff = findMemberDiff(equals, actual, expected, Boolean(this.isNot));
+  if (bothIterables && actualArray.length === expectedArray.length) {
+    memberDiff = findMemberDiff(equals, actualArray, expectedArray, Boolean(this.isNot));
     pass = memberDiff.missing.length === 0;
   }
 
@@ -53,7 +60,7 @@ export function toIncludeSameMembers<E = unknown>(this: MatcherContext, actual: 
         );
       }
 
-      if (!bothArrays) {
+      if (!bothIterables) {
         return (
           matcherHint('.toIncludeSameMembers') +
           '\n\n' +
@@ -64,7 +71,7 @@ export function toIncludeSameMembers<E = unknown>(this: MatcherContext, actual: 
         );
       }
 
-      const { missing, extra } = memberDiff ?? findMemberDiff(equals, actual, expected);
+      const { missing, extra } = memberDiff ?? findMemberDiff(equals, actualArray, expectedArray);
 
       if (missing.length === 0) {
         return (

@@ -18,13 +18,13 @@ Missing:
   <green>[4]</color>"
 `;
 
-exports[`.toIncludeSameMembers fails when actual is not an array 1`] = `
+exports[`.toIncludeSameMembers fails when actual is not an iterable 1`] = `
 "<dim>expect(</intensity><red>received</color><dim>).toIncludeSameMembers(</intensity><green>expected</color><dim>)</intensity>
 
 Expected list to have the following members and no more:
-  <green>Set {1}</color>
+  <green>[1]</color>
 Received:
-  <red>[1, 2]</color>"
+  <red>4</color>"
 `;
 
 exports[`.toIncludeSameMembers fails when arrays have both missing and extra members 1`] = `
@@ -57,13 +57,13 @@ Expected list to have the same members.
 <dim>  ]</intensity>"
 `;
 
-exports[`.toIncludeSameMembers fails when expected is not an array 1`] = `
+exports[`.toIncludeSameMembers fails when expected is not an iterable 1`] = `
 "<dim>expect(</intensity><red>received</color><dim>).toIncludeSameMembers(</intensity><green>expected</color><dim>)</intensity>
 
 Expected list to have the following members and no more:
-  <green>[1]</color>
+  <green>4</color>
 Received:
-  <red>Set {1, 2}</color>"
+  <red>[1, 2]</color>"
 `;
 
 exports[`.toIncludeSameMembers fails when the arrays are not equal in length 1`] = `
