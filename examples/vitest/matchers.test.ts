@@ -113,6 +113,16 @@ test('mock thrown assertions work with Vitest mocks', () => {
   expect(mock).not.toHaveThrown(RangeError);
 });
 
+test('called-times-with mock assertions count matching calls', () => {
+  const mock = vi.fn();
+  mock('hello', 'world');
+  mock('hello', 'there');
+  mock('hello', 'world');
+
+  expect(mock).toHaveBeenCalledTimesWith(2, 'hello', 'world');
+  expect(mock).not.toHaveBeenCalledTimesWith(1, 'hello', 'world');
+});
+
 test('native membership retains Set support', () => {
   expect('hello').toBeOneOf(new Set(['hello', 'world']));
   expect({ message: 'hello' }).toEqual({ message: expect.toBeOneOf(new Set(['hello', 'world'])) });

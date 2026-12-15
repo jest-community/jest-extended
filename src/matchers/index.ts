@@ -56,6 +56,7 @@ export { toHaveBeenCalledAfter } from './toHaveBeenCalledAfter';
 export { toHaveBeenCalledBefore } from './toHaveBeenCalledBefore';
 export { toHaveBeenCalledOnce } from './toHaveBeenCalledOnce';
 export { toHaveBeenCalledExactlyOnceWith } from './toHaveBeenCalledExactlyOnceWith';
+export { toHaveBeenCalledTimesWith } from './toHaveBeenCalledTimesWith';
 export { toHaveThrown } from './toHaveThrown';
 export { toInclude } from './toInclude';
 export { toIncludeAllMembers } from './toIncludeAllMembers';

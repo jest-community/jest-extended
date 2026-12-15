@@ -54,6 +54,7 @@ export { toEqualCaseInsensitive } from './matchers/toEqualCaseInsensitive';
 export { toEqualIgnoringWhitespace } from './matchers/toEqualIgnoringWhitespace';
 export { toHaveBeenCalledExactlyOnceWith } from './matchers/toHaveBeenCalledExactlyOnceWith';
 export { toHaveBeenCalledOnce } from './matchers/toHaveBeenCalledOnce';
+export { toHaveBeenCalledTimesWith } from './matchers/toHaveBeenCalledTimesWith';
 export { toHaveThrown } from './matchers/toHaveThrown';
 export { toInclude } from './matchers/toInclude';
 export { toIncludeAllMembers } from './matchers/toIncludeAllMembers';
