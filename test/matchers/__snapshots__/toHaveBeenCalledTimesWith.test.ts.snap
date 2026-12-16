@@ -1,0 +1,73 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`.not.toHaveBeenCalledTimesWith fails if mock was called the exact number of times with the expected arguments 1`] = `
+"<dim>expect(</intensity><red>received</color><dim>).not.toHaveBeenCalledTimesWith(</intensity><green>times, ...expected</color><dim>)</intensity>
+
+Expected mock function not to have been called <green>2</color> times with:
+  <green>["hello", "world!"]</color>
+Received:
+  <red>2</color> matching calls"
+`;
+
+exports[`.toHaveBeenCalledTimesWith fails if mock was called fewer times than expected with the given arguments 1`] = `
+"<dim>expect(</intensity><red>received</color><dim>).toHaveBeenCalledTimesWith(</intensity><green>times, ...expected</color><dim>)</intensity>
+
+Expected mock function to have been called <green>2</color> times with:
+  <green>["hello"]</color>
+Received:
+  <red>1</color> matching calls (<red>2</color> total calls)"
+`;
+
+exports[`.toHaveBeenCalledTimesWith fails if mock was called more times than expected with the given arguments 1`] = `
+"<dim>expect(</intensity><red>received</color><dim>).toHaveBeenCalledTimesWith(</intensity><green>times, ...expected</color><dim>)</intensity>
+
+Expected mock function to have been called <green>2</color> times with:
+  <green>["hello"]</color>
+Received:
+  <red>3</color> matching calls (<red>3</color> total calls)"
+`;
+
+exports[`.toHaveBeenCalledTimesWith fails if mock was never called when expecting at least one call 1`] = `
+"<dim>expect(</intensity><red>received</color><dim>).toHaveBeenCalledTimesWith(</intensity><green>times, ...expected</color><dim>)</intensity>
+
+Expected mock function to have been called <green>1</color> times with:
+  <green>["hello"]</color>
+Received:
+  <red>0</color> matching calls (<red>0</color> total calls)"
+`;
+
+exports[`.toHaveBeenCalledTimesWith fails when given value is not a jest spy or mock 1`] = `
+"<dim>expect(</intensity><red>received</color><dim>).toHaveBeenCalledTimesWith(</intensity><green>times, ...expected</color><dim>)</intensity>
+
+Matcher error: <red>"received"</color> must be a mock or spy function
+
+Received has type:  function
+Received has value: <red>[Function fn]</color>"
+`;
+
+exports[`.toHaveBeenCalledTimesWith fails when times is negative 1`] = `
+"<dim>expect(</intensity><red>received</color><dim>).toHaveBeenCalledTimesWith(</intensity><green>times, ...expected</color><dim>)</intensity>
+
+Matcher error: <green>"times"</color> must be a non-negative integer
+
+Expected has type:  number
+Expected has value: <green>-1</color>"
+`;
+
+exports[`.toHaveBeenCalledTimesWith fails when times is not an integer 1`] = `
+"<dim>expect(</intensity><red>received</color><dim>).toHaveBeenCalledTimesWith(</intensity><green>times, ...expected</color><dim>)</intensity>
+
+Matcher error: <green>"times"</color> must be a non-negative integer
+
+Expected has type:  number
+Expected has value: <green>1.5</color>"
+`;
+
+exports[`toHaveBeenCalledTimesWith with custom equality tester fails when custom equality does not match the arguments 1`] = `
+"<dim>expect(</intensity><red>received</color><dim>).toHaveBeenCalledTimesWith(</intensity><green>times, ...expected</color><dim>)</intensity>
+
+Expected mock function to have been called <green>1</color> times with:
+  <green>["a"]</color>
+Received:
+  <red>0</color> matching calls (<red>1</color> total calls)"
+`;

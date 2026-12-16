@@ -76,6 +76,22 @@ describe('matchers comparing iterables', () => {
       },
     ],
     [
+      'toHaveBeenCalledTimesWith',
+      () => {
+        const mock = jest.fn();
+        mock(map);
+        mock(differentMap);
+        mock(map);
+        expect(mock).toHaveBeenCalledTimesWith(2, equalMap);
+      },
+      () => {
+        const mock = jest.fn();
+        mock(map);
+        mock(differentMap);
+        expect(mock).toHaveBeenCalledTimesWith(2, differentMap);
+      },
+    ],
+    [
       'toIncludeSameMembers',
       () => expect([map]).toIncludeSameMembers([equalMap]),
       () => expect([map]).toIncludeSameMembers([differentMap]),

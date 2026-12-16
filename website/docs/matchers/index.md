@@ -55,6 +55,7 @@ sidebar_position: 1
 - [.toHaveBeenCalledAfter()](/docs/matchers/mock/#tohavebeencalledafter)
 - [.toHaveBeenCalledOnce()](/docs/matchers/mock/#tohavebeencalledonce)
 - [.toHaveBeenCalledExactlyOnceWith()](/docs/matchers/mock/#tohavebeencalledexactlyoncewith)
+- [.toHaveBeenCalledTimesWith(times, ...args)](/docs/matchers/mock/#tohavebeencalledtimeswithtimes-args)
 - [.toHaveThrown(expected?)](/docs/matchers/mock/#tohavethrownexpected)
 
 ## [Number](/docs/matchers/number)

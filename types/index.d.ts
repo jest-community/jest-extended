@@ -201,6 +201,14 @@ declare global {
       toHaveBeenCalledExactlyOnceWith(...args: unknown[]): R;
 
       /**
+       * Use `.toHaveBeenCalledTimesWith` to check if a `Mock` was called a specific number of times with the expected arguments.
+       *
+       * @param {Number} times
+       * @param {...*} args
+       */
+      toHaveBeenCalledTimesWith(times: number, ...args: unknown[]): R;
+
+      /**
        * Use `.toHaveThrown` when checking if a `Mock` threw an error.
        *
        * @param {*} [expected]
