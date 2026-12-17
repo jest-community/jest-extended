@@ -1,5 +1,5 @@
 import type { MatcherContext } from 'src/utils';
-import { containsEntry } from 'src/utils';
+import { containsEntry, isObject } from 'src/utils';
 
 export function toContainAnyEntries<E = unknown>(
   this: MatcherContext,
@@ -11,7 +11,7 @@ export function toContainAnyEntries<E = unknown>(
   const equalityTesters = [...(this.customTesters ?? []), this.utils.iterableEquality];
 
   let pass = false;
-  if (typeof actual === 'object' && actual !== null && !Array.isArray(actual)) {
+  if (isObject(actual)) {
     const equals = (a: unknown, b: unknown) => this.equals(a, b, equalityTesters);
     pass = expected.some(entry => containsEntry(equals, actual, entry));
   }

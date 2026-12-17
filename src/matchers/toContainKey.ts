@@ -1,10 +1,10 @@
 import type { MatcherContext } from 'src/utils';
+import { isObject } from 'src/utils';
 
 export function toContainKey<E = unknown>(this: MatcherContext, actual: unknown, expected: keyof E | string) {
   const { printReceived, printExpected, matcherHint } = this.utils;
 
-  const pass =
-    typeof actual === 'object' && actual !== null && !Array.isArray(actual) && Object.hasOwn(actual, expected);
+  const pass = isObject(actual) && Object.hasOwn(actual, expected);
 
   return {
     pass,

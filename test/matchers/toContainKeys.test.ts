@@ -16,6 +16,9 @@ describe('.toContainKeys', () => {
   test('fails when actual is not an object', () => {
     expect(() => expect(null).toContainKeys(['a'])).toThrowErrorMatchingSnapshot();
     expect(() => expect(undefined).toContainKeys(['a'])).toThrowErrorMatchingSnapshot();
+    expect(['a']).not.toContainKeys(['0']);
+    expect('abc').not.toContainKeys(['0']);
+    expect(new Date()).not.toContainKeys([]);
   });
 });
 

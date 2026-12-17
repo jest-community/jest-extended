@@ -20,6 +20,14 @@ describe('.toContainEntries', () => {
       ]),
     ).toThrowErrorMatchingSnapshot();
   });
+
+  test.each([null, undefined, ['foo'], 'foo', new Date(), new Map([['a', 'foo']]), new Set(['a'])])(
+    'fails when actual is not an object: %p',
+    given => {
+      expect(() => expect(given).toContainEntries([])).toThrow('Expected object to contain all of the given entries');
+      expect(given).not.toContainEntries([]);
+    },
+  );
 });
 
 describe('.not.toContainEntries', () => {

@@ -1,5 +1,5 @@
 import type { MatcherContext } from 'src/utils';
-import { contains } from 'src/utils';
+import { contains, isObject } from 'src/utils';
 
 export function toContainAllKeys<E = unknown>(
   this: MatcherContext,
@@ -10,8 +10,8 @@ export function toContainAllKeys<E = unknown>(
 
   let pass = false;
   let objectKeys: string[] | undefined;
-  if (typeof actual === 'object' && actual !== null && !Array.isArray(actual)) {
-    const keys = Object.keys(actual as Record<string, unknown>);
+  if (isObject(actual)) {
+    const keys = Object.keys(actual);
     objectKeys = keys;
     if (keys.length === expected.length) {
       if (!this.customTesters?.length && expected.every(key => typeof key === 'string')) {
