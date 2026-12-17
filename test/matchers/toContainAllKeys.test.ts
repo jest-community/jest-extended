@@ -31,6 +31,11 @@ describe('.toContainAllKeys', () => {
   test('fails when expected keys contain duplicates and miss one of the object keys', () => {
     expect(() => expect(data).toContainAllKeys(['a', 'a'])).toThrowErrorMatchingSnapshot();
   });
+
+  test('passes when given asymmetric matchers for keys', () => {
+    expect(data).toContainAllKeys([expect.any(String), 'b']);
+    expect(data).toContainAllKeys([expect.stringMatching(/^a$/), expect.stringMatching(/^b$/)]);
+  });
 });
 
 describe('.not.toContainAllKeys', () => {
@@ -47,6 +52,11 @@ describe('.not.toContainAllKeys', () => {
     expect(undefined).not.toContainAllKeys(['a', 'b']);
     expect(42).not.toContainAllKeys(['a', 'b']);
     expect(['a', 'b']).not.toContainAllKeys(['0', '1']);
+  });
+
+  test('passes when given asymmetric matchers that do not match all keys', () => {
+    expect(data).not.toContainAllKeys([expect.stringMatching(/^c$/), 'b']);
+    expect(data).not.toContainAllKeys([expect.stringMatching(/^a$/), expect.stringMatching(/^a$/)]);
   });
 });
 

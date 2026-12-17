@@ -13,10 +13,16 @@ export function toContainAllKeys<E = unknown>(
   if (typeof actual === 'object' && actual !== null && !Array.isArray(actual)) {
     const keys = Object.keys(actual as Record<string, unknown>);
     objectKeys = keys;
-    pass =
-      keys.length === expected.length &&
-      expected.every(key => contains((a, b) => this.equals(a, b, this.customTesters), keys, key)) &&
-      keys.every(objectKey => expected.some(key => this.equals(objectKey, key, this.customTesters)));
+    if (keys.length === expected.length) {
+      if (!this.customTesters?.length && expected.every(key => typeof key === 'string')) {
+        const expectedSet = new Set(expected);
+        pass = expectedSet.size === keys.length && keys.every(key => expectedSet.has(key));
+      } else {
+        pass =
+          expected.every(key => contains((a, b) => this.equals(a, b, this.customTesters), keys, key)) &&
+          keys.every(objectKey => expected.some(key => this.equals(objectKey, key, this.customTesters)));
+      }
+    }
   }
 
   return {
