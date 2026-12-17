@@ -1,5 +1,5 @@
 import type { MatcherContext, NonStringIterable } from 'src/utils';
-import { contains, toArray } from 'src/utils';
+import { areAllPrimitives, contains, toArray, toPrimitiveKey } from 'src/utils';
 
 export function toIncludeAllMembers<E = unknown>(
   this: MatcherContext,
@@ -8,14 +8,21 @@ export function toIncludeAllMembers<E = unknown>(
 ) {
   const { printReceived, printExpected, matcherHint } = this.utils;
 
-  const equalityTesters = [...(this.customTesters ?? []), this.utils.iterableEquality];
+  const customTesters = this.customTesters ?? [];
   const actualArray = toArray(actual);
   const expectedArray = actualArray && toArray(expected);
 
-  const pass =
-    actualArray != null &&
-    expectedArray != null &&
-    expectedArray.every(val => contains((a, b) => this.equals(a, b, equalityTesters), actualArray, val));
+  let pass = false;
+  if (actualArray != null && expectedArray != null) {
+    if (customTesters.length === 0 && areAllPrimitives(actualArray) && areAllPrimitives(expectedArray)) {
+      const actualSet = new Set(actualArray.map(toPrimitiveKey));
+      pass = expectedArray.every(val => actualSet.has(toPrimitiveKey(val)));
+    } else {
+      const equalityTesters = [...customTesters, this.utils.iterableEquality];
+      const equals = (a: unknown, b: unknown) => this.equals(a, b, equalityTesters);
+      pass = expectedArray.every(val => contains(equals, actualArray, val));
+    }
+  }
 
   return {
     pass,

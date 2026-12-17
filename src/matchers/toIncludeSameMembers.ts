@@ -1,12 +1,12 @@
 import { printDiffOrStringify } from 'jest-matcher-utils';
 import type { MatcherContext, NonStringIterable } from 'src/utils';
-import { toArray } from 'src/utils';
+import { areAllPrimitives, toArray, toPrimitiveKey } from 'src/utils';
 
 const findMemberDiff = (
   equals: (a: unknown, b: unknown) => boolean,
   actual: readonly unknown[],
   expected: readonly unknown[],
-  stopOnFirstMissing = false,
+  stopOnFirstMissing: boolean,
 ) => {
   const extra = [...actual];
   const missing: unknown[] = [];
@@ -26,6 +26,52 @@ const findMemberDiff = (
   return { missing, extra };
 };
 
+const findPrimitiveMemberDiff = (
+  actual: readonly unknown[],
+  expected: readonly unknown[],
+  stopOnFirstMissing: boolean,
+) => {
+  const counts = new Map<unknown, number>();
+  for (const item of actual) {
+    const key = toPrimitiveKey(item);
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+
+  const matchedCounts = new Map<unknown, number>();
+  const missing: unknown[] = [];
+
+  for (const expectedItem of expected) {
+    const key = toPrimitiveKey(expectedItem);
+    const count = counts.get(key) ?? 0;
+    if (count === 0) {
+      missing.push(expectedItem);
+      if (stopOnFirstMissing) {
+        return { missing, extra: [] };
+      }
+    } else {
+      counts.set(key, count - 1);
+      matchedCounts.set(key, (matchedCounts.get(key) ?? 0) + 1);
+    }
+  }
+
+  if (missing.length === 0 && actual.length === expected.length) {
+    return { missing, extra: [] };
+  }
+
+  const extra: unknown[] = [];
+  for (const actualItem of actual) {
+    const key = toPrimitiveKey(actualItem);
+    const matched = matchedCounts.get(key) ?? 0;
+    if (matched > 0) {
+      matchedCounts.set(key, matched - 1);
+    } else {
+      extra.push(actualItem);
+    }
+  }
+
+  return { missing, extra };
+};
+
 export function toIncludeSameMembers<E = unknown>(
   this: MatcherContext,
   actual: unknown,
@@ -33,16 +79,26 @@ export function toIncludeSameMembers<E = unknown>(
 ) {
   const { printReceived, printExpected, matcherHint } = this.utils;
 
-  const equalityTesters = [...(this.customTesters ?? []), this.utils.iterableEquality];
-  const equals = (a: unknown, b: unknown) => this.equals(a, b, equalityTesters);
+  const customTesters = this.customTesters ?? [];
   const actualArray = toArray(actual);
   const expectedArray = actualArray && toArray(expected);
   const bothIterables = actualArray != null && expectedArray != null;
+  const usePrimitiveFastPath =
+    bothIterables && customTesters.length === 0 && areAllPrimitives(actualArray) && areAllPrimitives(expectedArray);
+
+  const computeDiff = (stopOnFirstMissing = false) => {
+    if (usePrimitiveFastPath) {
+      return findPrimitiveMemberDiff(actualArray, expectedArray, stopOnFirstMissing);
+    }
+    const equalityTesters = [...customTesters, this.utils.iterableEquality];
+    const equals = (a: unknown, b: unknown) => this.equals(a, b, equalityTesters);
+    return findMemberDiff(equals, actualArray!, expectedArray!, stopOnFirstMissing);
+  };
 
   let memberDiff: { missing: unknown[]; extra: unknown[] } | undefined;
   let pass = false;
   if (bothIterables && actualArray.length === expectedArray.length) {
-    memberDiff = findMemberDiff(equals, actualArray, expectedArray, Boolean(this.isNot));
+    memberDiff = computeDiff(Boolean(this.isNot));
     pass = memberDiff.missing.length === 0;
   }
 
@@ -71,7 +127,7 @@ export function toIncludeSameMembers<E = unknown>(
         );
       }
 
-      const { missing, extra } = memberDiff ?? findMemberDiff(equals, actualArray, expectedArray);
+      const { missing, extra } = memberDiff ?? computeDiff();
 
       if (missing.length === 0) {
         return (
