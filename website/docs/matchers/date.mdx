@@ -2,19 +2,6 @@ import { TestFile } from '../../src/components/CustomSandpack';
 
 # Date
 
-### .toBeDate()
-
-Use `.toBeDate` when checking if a value is a `Date`.
-
-<TestFile name="toBeDate">
-  {`test('passes when value is a date', () => {
-  expect(new Date()).toBeDate();
-  expect('01/01/2018').not.toBeDate();
-  expect(new Date('01/01/2018')).toBeDate();
-  expect(undefined).not.toBeDate();
-});`}
-</TestFile>
-
 ### .toBeValidDate()
 
 Use `.toBeValidDate` when checking if a given `Date` object is valid.

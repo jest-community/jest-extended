@@ -138,11 +138,6 @@ export interface CustomMatchers<R, Mock> {
   toBeFalse(): R;
 
   /**
-   * Use `.toBeDate` when checking if a value is a `Date`.
-   */
-  toBeDate(): R;
-
-  /**
    * Use `.toBeValidDate` when checking if a value is a `valid Date`.
    */
   toBeValidDate(): R;
@@ -211,11 +206,6 @@ export interface CustomMatchers<R, Mock> {
    * Use `.toBeInteger` when checking if a value is an integer.
    */
   toBeInteger(): R;
-
-  /**
-   * Use `.toBeNaN` when checking a value is `NaN`.
-   */
-  toBeNaN(): R;
 
   /**
    * Use `.toBeFinite` when checking if a value is a `Number`, not `NaN` or `Infinity`, or a `BigInt`.
@@ -418,13 +408,6 @@ export interface CustomMatchers<R, Mock> {
    * @param {String} suffix
    */
   toEndWith(suffix: string): R;
-
-  /**
-   * Use `.toInclude` when checking if a `String` includes the given `String` substring.
-   *
-   * @param {String} substring
-   */
-  toInclude(substring: string): R;
 
   /**
    * Use `.toIncludeRepeated` when checking if a `String` includes the given `String` substring the correct number of times.

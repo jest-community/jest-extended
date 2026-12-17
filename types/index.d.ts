@@ -151,11 +151,6 @@ declare global {
       toBeFalse(): R;
 
       /**
-       * Use `.toBeDate` when checking if a value is a `Date`.
-       */
-      toBeDate(): R;
-
-      /**
        * Use `.toBeValidDate` when checking if a value is a `valid Date`.
        */
       toBeValidDate(): R;
@@ -219,11 +214,6 @@ declare global {
        * Use `.toBeNumber` when checking if a value is a `Number` or `BigInt`.
        */
       toBeNumber(): R;
-
-      /**
-       * Use `.toBeNaN` when checking a value is `NaN`.
-       */
-      toBeNaN(): R;
 
       /**
        * Use `.toBeFinite` when checking if a value is a `Number`, not `NaN` or `Infinity`, or a `BigInt`.
@@ -431,13 +421,6 @@ declare global {
        * @param {String} suffix
        */
       toEndWith(suffix: string): R;
-
-      /**
-       * Use `.toInclude` when checking if a `String` includes the given `String` substring.
-       *
-       * @param {String} substring
-       */
-      toInclude(substring: string): R;
 
       /**
        * Use `.toIncludeRepeated` when checking if a `String` includes the given `String` substring the correct number of times.
