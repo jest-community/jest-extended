@@ -18,6 +18,7 @@
     "clean": "node clean.js",
     "bench": "node benchmarks/run.mjs",
     "bench:check": "node benchmarks/run.mjs --check-coverage",
+    "bench:update": "node benchmarks/run.mjs --markdown --output benchmarks/RESULTS.md",
     "build": "yarn clean && tsc && tsc-alias",
     "lint": "eslint .",
     "lint:fix": "yarn lint --fix",

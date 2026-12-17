@@ -1,0 +1,71 @@
+name: 'Update Benchmark Results'
+
+on:
+  schedule:
+    # 1st of every month at 06:00 UTC
+    - cron: '0 6 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update-results:
+    name: Run full matcher benchmark suite and update RESULTS.md
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - run: corepack enable
+
+      - name: Use Node.js LTS
+        uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: 'yarn'
+
+      - name: Install and build
+        run: |
+          yarn install --immutable
+          yarn build
+
+      - name: Run full benchmark suite
+        run: |
+          yarn bench:update
+          node benchmarks/run.mjs --json --output benchmarks/results.json
+          cat benchmarks/RESULTS.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload benchmark artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: matcher-benchmark-results
+          path: |
+            benchmarks/RESULTS.md
+            benchmarks/results.json
+
+      - name: Open or update benchmark results PR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          rm -f benchmarks/results.json
+          if git diff --quiet -- benchmarks/RESULTS.md; then
+            echo "No changes to benchmarks/RESULTS.md"
+            exit 0
+          fi
+
+          BRANCH="chore/update-benchmark-results"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add benchmarks/RESULTS.md
+          git commit -m "chore: update matcher benchmark results"
+          git push --force origin "$BRANCH"
+
+          if ! gh pr view "$BRANCH" >/dev/null 2>&1; then
+            gh pr create \
+              --base main \
+              --head "$BRANCH" \
+              --title "chore: update matcher benchmark results" \
+              --body "Automated monthly refresh of \`benchmarks/RESULTS.md\` to keep optimization candidates up to date."
+          fi
