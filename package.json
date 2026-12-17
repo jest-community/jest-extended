@@ -16,6 +16,8 @@
   ],
   "scripts": {
     "clean": "node clean.js",
+    "bench": "node benchmarks/run.mjs",
+    "bench:check": "node benchmarks/run.mjs --check-coverage",
     "build": "yarn clean && tsc && tsc-alias",
     "lint": "eslint .",
     "lint:fix": "yarn lint --fix",
