@@ -83,6 +83,7 @@ jobs:
       - run: yarn lint
       - run: yarn typecheck
       - run: yarn test:types
+      - run: yarn bench:check
       - run: |
           js_files=$(find src test -type f -name '*.js')
           if [ -n "$js_files" ]; then
