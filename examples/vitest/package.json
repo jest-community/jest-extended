@@ -9,7 +9,7 @@
     "@types/node": "22.19.0",
     "jest-extended": "file:jest-extended.tgz",
     "typescript": "5.9.3",
-    "vite": "8.3.6",
+    "vite": "8.3.7",
     "vitest": "5.0.5"
   }
 }
