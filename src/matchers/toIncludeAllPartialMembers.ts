@@ -9,6 +9,7 @@ export function toIncludeAllPartialMembers<E = unknown>(
   const { printReceived, printExpected, matcherHint } = this.utils;
 
   const equalityTesters = [...(this.customTesters ?? []), this.utils.iterableEquality];
+  const equals = (a: unknown, b: unknown) => this.equals(a, b, equalityTesters);
   const actualArray = toArray(actual);
   const expectedArray = actualArray && toArray(expected);
 
@@ -17,9 +18,7 @@ export function toIncludeAllPartialMembers<E = unknown>(
     expectedArray != null &&
     expectedArray.every(partial => {
       const entries = Object.entries(partial as object);
-      return actualArray.some(value =>
-        entries.every(entry => containsEntry((a, b) => this.equals(a, b, equalityTesters), value, entry)),
-      );
+      return actualArray.some(value => entries.every(entry => containsEntry(equals, value, entry)));
     });
 
   return {
