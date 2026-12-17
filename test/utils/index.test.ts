@@ -1,4 +1,4 @@
-import { contains, containsEntry, determinePropertyMessage, isJestMockOrSpy, toArray } from 'src/utils';
+import { contains, containsEntry, determinePropertyMessage, isJestMockOrSpy, isObject, toArray } from 'src/utils';
 
 let equals;
 
@@ -142,6 +142,32 @@ describe('Utils', () => {
       expect(toArray(true)).toBeUndefined();
       expect(toArray(123)).toBeUndefined();
       expect(toArray({})).toBeUndefined();
+    });
+  });
+
+  describe('.isObject', () => {
+    class Custom {}
+
+    test.each([{}, { a: 1 }, Object.create(null), new Custom()])('returns true for plain or class object: %p', val => {
+      expect(isObject(val)).toBe(true);
+    });
+
+    test.each([
+      null,
+      undefined,
+      false,
+      0,
+      'str',
+      Symbol('s'),
+      () => {},
+      [],
+      new Date(),
+      /foo/,
+      new Map([['a', 1]]),
+      new Set([1]),
+      new Error('err'),
+    ])('returns false for non-object or built-in type: %p', val => {
+      expect(isObject(val)).toBe(false);
     });
   });
 });
