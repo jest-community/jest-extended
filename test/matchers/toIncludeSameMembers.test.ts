@@ -84,6 +84,19 @@ describe('.toIncludeSameMembers', () => {
     expect(() => expect([1, 2]).toIncludeSameMembers(4)).toThrowErrorMatchingSnapshot();
   });
 
+  test('handles -0, +0, NaN, and duplicate primitives consistently with Jest equality', () => {
+    expect([-0, 0, NaN, 1, 1]).toIncludeSameMembers([1, NaN, 0, 1, -0]);
+    expect([-0]).not.toIncludeSameMembers([0]);
+    expect([0]).not.toIncludeSameMembers([-0]);
+    expect([NaN, NaN]).not.toIncludeSameMembers([NaN, 1]);
+  });
+
+  test('falls back for mixed primitives, objects, and asymmetric matchers', () => {
+    expect([1, { a: 2 }]).toIncludeSameMembers([{ a: 2 }, 1]);
+    expect([1, 'two']).toIncludeSameMembers([expect.any(String), expect.any(Number)]);
+    expect([{ a: 1 }, { b: 2 }]).not.toIncludeSameMembers([{ a: 1 }, { b: 3 }]);
+  });
+
   test('does not match strings as iterables', () => {
     expect('abc').not.toIncludeSameMembers(['a', 'b', 'c']);
     // @ts-expect-error this is intentional for the test

@@ -41,6 +41,17 @@ describe('.toContainValues', () => {
     expect(() => expect(deepArray).toContainValues(['duck', [{ hello: 'world' }]])).toThrowErrorMatchingSnapshot();
   });
 
+  test('handles -0, +0, and NaN consistently with Jest equality', () => {
+    expect({ a: -0, b: NaN }).toContainValues([-0, NaN]);
+    expect({ a: -0 }).not.toContainValues([0]);
+    expect({ a: 0 }).not.toContainValues([-0]);
+  });
+
+  test('falls back for asymmetric matchers', () => {
+    expect({ a: 1, b: 'two' }).toContainValues([expect.any(Number), 'two']);
+    expect({ a: 1, b: 'two' }).not.toContainValues([expect.any(Boolean)]);
+  });
+
   test('fails when actual is not an object', () => {
     expect(() => expect(null).toContainValues(['world', false])).toThrowErrorMatchingSnapshot();
     expect(() => expect(42).toContainValues(['world', false])).toThrowErrorMatchingSnapshot();
