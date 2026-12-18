@@ -1,8 +1,9 @@
-import { expect as jestGlobalsExpect } from '@jest/globals';
 import * as matchers from 'src/matchers';
 
 describe('src/jest-globals', () => {
   test('extends expect from @jest/globals with all matchers', () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { expect: jestGlobalsExpect } = require('@jest/globals') as { expect: typeof expect };
     const extendSpy = jest.spyOn(jestGlobalsExpect, 'extend');
 
     try {
