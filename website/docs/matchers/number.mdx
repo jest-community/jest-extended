@@ -13,21 +13,6 @@ Use `.toBeNumber` when checking if a value is a `Number`.
 });`}
 </TestFile>
 
-### .toBeNaN()
-
-Use `.toBeNaN` when checking a value is `NaN`.
-
-This matcher does not coerce values. Strings, objects, `undefined`, and `BigInt` values are not `NaN`.
-
-<TestFile name="toBeNaN">
-  {`test('passes when value is NaN', () => {
-  expect(NaN).toBeNaN();
-  expect(1).not.toBeNaN();
-  expect('not a number').not.toBeNaN();
-  expect(1n).not.toBeNaN();
-});`}
-</TestFile>
-
 ### .toBeFinite()
 
 Use `.toBeFinite` when checking if a value is a `Number`, not `NaN` or `Infinity`, or a `BigInt`.

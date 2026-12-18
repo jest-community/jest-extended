@@ -33,7 +33,6 @@ sidebar_position: 1
 
 ## [Date](/docs/matchers/date)
 
-- [.toBeDate()](/docs/matchers/date/#tobedate)
 - [.toBeValidDate()](/docs/matchers/date/#tobevaliddate)
 - [.toBeAfter(date)](/docs/matchers/date/#tobeafterdate)
 - [.toBeBefore(date)](/docs/matchers/date/#tobebeforedate)
@@ -61,7 +60,6 @@ sidebar_position: 1
 ## [Number](/docs/matchers/number)
 
 - [.toBeNumber()](/docs/matchers/number/#tobenumber)
-- [.toBeNaN()](/docs/matchers/number/#tobenan)
 - [.toBeFinite()](/docs/matchers/number/#tobefinite)
 - [.toBePositive()](/docs/matchers/number/#tobepositive)
 - [.toBeNegative()](/docs/matchers/number/#tobenegative)
@@ -103,7 +101,6 @@ sidebar_position: 1
 - [.toEqualCaseInsensitive(string)](/docs/matchers/string/#toequalcaseinsensitivestring)
 - [.toStartWith(prefix)](/docs/matchers/string/#tostartwithprefix)
 - [.toEndWith(suffix)](/docs/matchers/string/#toendwithsuffix)
-- [.toInclude(substring)](/docs/matchers/string/#toincludesubstring)
 - [.toIncludeRepeated(substring, times)](/docs/matchers/string/#toincluderepeatedsubstring-times)
 - [.toIncludeMultiple([substring])](/docs/matchers/string/#toincludemultiplesubstring)
 - [.toEqualIgnoringWhitespace(string)](/docs/matchers/string/#toequalignoringwhitespacestring)

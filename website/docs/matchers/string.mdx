@@ -84,17 +84,6 @@ Use `.toEndWith` when checking if a `String` ends with a given `String` suffix.
 });`}
 </TestFile>
 
-### .toInclude(substring)
-
-Use `.toInclude` when checking if a `String` includes the given `String` substring.
-
-<TestFile name="toInclude">
-  {`test('passes when value includes substring', () => {
-  expect('hello world').toInclude('ell');
-  expect('hello world').not.toInclude('bob');
-});`}
-</TestFile>
-
 ### .toIncludeRepeated(substring, times)
 
 Use `.toIncludeRepeated` when checking if a `String` includes the given `String` substring the correct number of times.
