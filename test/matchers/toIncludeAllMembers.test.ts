@@ -49,6 +49,18 @@ describe('.toIncludeAllMembers', () => {
     expect(() => expect(array1).toIncludeAllMembers(2)).toThrowErrorMatchingSnapshot();
   });
 
+  test('handles -0, +0, and NaN consistently with Jest equality', () => {
+    expect([-0, NaN]).toIncludeAllMembers([-0, NaN]);
+    expect([-0]).not.toIncludeAllMembers([0]);
+    expect([0]).not.toIncludeAllMembers([-0]);
+  });
+
+  test('falls back for mixed primitives, objects, and asymmetric matchers', () => {
+    expect([1, { a: 2 }]).toIncludeAllMembers([1, { a: 2 }]);
+    expect([1, 'two']).toIncludeAllMembers([expect.any(Number), 'two']);
+    expect([1, 'two']).not.toIncludeAllMembers([expect.any(Boolean)]);
+  });
+
   test('fails for strings', () => {
     expect('abc').not.toIncludeAllMembers(['a', 'b']);
     // @ts-expect-error this is intentional for the test

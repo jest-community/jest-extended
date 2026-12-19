@@ -18,6 +18,19 @@ describe('.toContainAnyValues', () => {
     expect(() => expect(data).toContainAnyValues(['dae', 'mur', 'zoe'])).toThrowErrorMatchingSnapshot();
   });
 
+  test('handles -0, +0, and NaN consistently with Jest equality', () => {
+    expect({ a: -0, b: NaN }).toContainAnyValues([-0]);
+    expect({ a: -0, b: NaN }).toContainAnyValues([NaN]);
+    expect({ a: -0 }).not.toContainAnyValues([0]);
+    expect({ a: 0 }).not.toContainAnyValues([-0]);
+  });
+
+  test('falls back for mixed primitives, objects, and asymmetric matchers', () => {
+    expect({ a: 1, b: { nested: true } }).toContainAnyValues([{ nested: true }]);
+    expect({ a: 1, b: 'two' }).toContainAnyValues([expect.any(Number)]);
+    expect({ a: 1, b: 'two' }).not.toContainAnyValues([expect.any(Boolean)]);
+  });
+
   test('fails when actual is not an object', () => {
     expect(() => expect(null).toContainAnyValues(['foo'])).toThrowErrorMatchingSnapshot();
     expect(() => expect(42).toContainAnyValues(['foo'])).toThrowErrorMatchingSnapshot();
