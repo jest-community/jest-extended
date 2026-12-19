@@ -1,0 +1,127 @@
+name: 'Matcher Benchmarks'
+
+on:
+  pull_request:
+    branches:
+      - main
+      - next
+    paths:
+      - 'src/**'
+      - 'benchmarks/**'
+      - '.github/workflows/benchmark.yaml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  benchmark:
+    name: Compare matcher benchmarks (base vs head)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout head
+        uses: actions/checkout@v7
+        with:
+          path: head
+          fetch-depth: 0
+
+      - name: Checkout base
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+
+      - run: corepack enable
+
+      - name: Use Node.js LTS
+        uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: 'yarn'
+          cache-dependency-path: head/yarn.lock
+
+      - name: Install and build head
+        working-directory: head
+        run: |
+          yarn install --immutable
+          yarn build
+
+      - name: Install and build base
+        if: github.event_name == 'pull_request'
+        working-directory: base
+        run: |
+          yarn install --immutable
+          yarn build
+
+      - name: Determine matchers to benchmark
+        if: github.event_name == 'pull_request'
+        id: changed
+        working-directory: head
+        run: |
+          BASE_SHA="${{ github.event.pull_request.base.sha }}"
+          CHANGED_FILES=$(git diff --name-only "$BASE_SHA" HEAD -- src/ benchmarks/)
+          echo "Changed files:"
+          echo "$CHANGED_FILES"
+
+          if echo "$CHANGED_FILES" | grep -Eq '^(src/utils/|src/index\.ts|src/matchers/index\.ts|benchmarks/)'; then
+            echo "filter=" >> "$GITHUB_OUTPUT"
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          MATCHERS=$(echo "$CHANGED_FILES" \
+            | grep -E '^src/matchers/[^/]+\.ts$' \
+            | sed -E 's|^src/matchers/([^/]+)\.ts$|\1|' \
+            | paste -sd ',' -)
+
+          if [ -z "$MATCHERS" ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "filter=$MATCHERS" >> "$GITHUB_OUTPUT"
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Run A/B benchmark (PR)
+        if: github.event_name == 'pull_request' && steps.changed.outputs.run == 'true'
+        working-directory: head
+        run: |
+          if [ -n "${{ steps.changed.outputs.filter }}" ]; then
+            node benchmarks/run.mjs --compare ../base/dist --head dist --filter "${{ steps.changed.outputs.filter }}" --markdown > ../report.md
+          else
+            node benchmarks/run.mjs --compare ../base/dist --head dist --markdown > ../report.md
+          fi
+          cat ../report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Run full benchmark (manual dispatch)
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: head
+        run: |
+          node benchmarks/run.mjs --dist dist --markdown > ../report.md
+          cat ../report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Comment benchmark report on PR
+        if: github.event_name == 'pull_request' && steps.changed.outputs.run == 'true'
+        continue-on-error: true
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('node:fs');
+            const body = fs.readFileSync('report.md', 'utf8');
+            const marker = '<!-- jest-extended-benchmark-report -->';
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner,
+              repo,
+              issue_number,
+            });
+            const existing = comments.find(c => c.body && c.body.includes(marker));
+
+            if (existing) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number, body });
+            }
