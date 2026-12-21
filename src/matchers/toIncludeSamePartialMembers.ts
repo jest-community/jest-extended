@@ -9,8 +9,9 @@ export function toIncludeSamePartialMembers<E = unknown>(
   const { printReceived, printExpected, matcherHint } = this.utils;
 
   const equalityTesters = [...(this.customTesters ?? []), this.utils.iterableEquality];
+  const equals = (a: unknown, b: unknown) => this.equals(a, b, equalityTesters);
 
-  const pass = predicate((a, b) => this.equals(a, b, equalityTesters), actual, expected);
+  const pass = predicate(equals, actual, expected);
 
   return {
     pass,
@@ -39,21 +40,25 @@ const predicate = (equals: (a: unknown, b: unknown) => boolean, actual: unknown,
     return false;
   }
 
-  const remaining = expectedArray.reduce<readonly unknown[] | null>((remaining, expectedPartial) => {
-    if (remaining === null) {
-      return remaining;
+  const used = new Uint8Array(actualArray.length);
+
+  for (const expectedPartial of expectedArray) {
+    const entries = Object.entries(expectedPartial as object);
+    let matchedIndex = -1;
+
+    for (let i = 0; i < actualArray.length; i++) {
+      if (!used[i] && entries.every(entry => containsEntry(equals, actualArray[i], entry))) {
+        matchedIndex = i;
+        break;
+      }
     }
 
-    const index = remaining.findIndex(actualValue =>
-      Object.entries(expectedPartial as object).every(entry => containsEntry(equals, actualValue, entry)),
-    );
-
-    if (index === -1) {
-      return null;
+    if (matchedIndex === -1) {
+      return false;
     }
 
-    return remaining.slice(0, index).concat(remaining.slice(index + 1));
-  }, actualArray);
+    used[matchedIndex] = 1;
+  }
 
-  return !!remaining && remaining.length === 0;
+  return true;
 };
