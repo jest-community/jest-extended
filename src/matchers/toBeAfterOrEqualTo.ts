@@ -1,4 +1,5 @@
 import type { MatcherContext } from 'src/utils';
+import { isDate } from 'src/utils';
 
 /**
  * Use `.toBeAfterOrEqualTo` when checking if a date equals or occurs after the expected date.
@@ -6,7 +7,7 @@ import type { MatcherContext } from 'src/utils';
 export function toBeAfterOrEqualTo(this: MatcherContext, actual: unknown, date: Date) {
   const { printExpected, printReceived, matcherHint } = this.utils;
 
-  const pass = actual instanceof Date && actual >= date;
+  const pass = isDate(actual) && actual >= date;
 
   return {
     pass,

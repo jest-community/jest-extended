@@ -1,4 +1,5 @@
 import type { MatcherContext } from 'src/utils';
+import { isDate } from 'src/utils';
 
 /**
  * Use `.toBeValidDate` when checking if a value is a valid `Date`.
@@ -6,7 +7,7 @@ import type { MatcherContext } from 'src/utils';
 export function toBeValidDate(this: MatcherContext, actual: unknown) {
   const { printReceived, matcherHint } = this.utils;
 
-  const pass = actual instanceof Date && !isNaN(actual.getTime());
+  const pass = isDate(actual) && !isNaN(actual.getTime());
 
   return {
     pass,

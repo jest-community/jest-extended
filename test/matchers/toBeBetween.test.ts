@@ -1,3 +1,4 @@
+import { runInNewContext } from 'vm';
 import * as matcher from 'src/matchers/toBeBetween';
 
 expect.extend(matcher);
@@ -9,6 +10,10 @@ const TESTDATE3 = new Date('2019-09-03T22:00:00.000Z');
 describe('.toBeBetween', () => {
   test('passes when date is in given range', () => {
     expect(TESTDATE3).toBeBetween(TESTDATE1, TESTDATE2);
+  });
+
+  test('passes when a date from another realm is in given range', () => {
+    expect(runInNewContext("new Date('2019-09-03T22:00:00.000Z')")).toBeBetween(TESTDATE1, TESTDATE2);
   });
 
   test('fails when date is not in given range', () => {

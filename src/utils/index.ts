@@ -43,6 +43,19 @@ export const contains = (equals: (a: unknown, b: unknown) => boolean, list: read
   return list.findIndex(item => equals(item, value)) > -1;
 };
 
+/**
+ * Checks for a Date by its internal slot rather than `instanceof`, so Dates created in another realm
+ * (for example `fs.Stats` times, which Node creates outside Jest's test sandbox) are recognised too.
+ */
+export const isDate = (value: unknown): value is Date => {
+  try {
+    Date.prototype.getTime.call(value);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
 export const determinePropertyMessage = (actual: any, property: any, message = 'Not Accessible') => {
   return actual != null && Object.hasOwn(actual, property) ? actual[property] : message;
 };

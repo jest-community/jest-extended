@@ -1,4 +1,5 @@
 import type { MatcherContext } from 'src/utils';
+import { isDate } from 'src/utils';
 
 /**
  * Use `.toBeBetween` when checking if a date occurs between `startDate` and `endDate`.
@@ -6,7 +7,7 @@ import type { MatcherContext } from 'src/utils';
 export function toBeBetween(this: MatcherContext, actual: unknown, startDate: Date, endDate: Date) {
   const { matcherHint, printExpected, printReceived } = this.utils;
 
-  const pass = actual instanceof Date && actual >= startDate && actual <= endDate;
+  const pass = isDate(actual) && actual >= startDate && actual <= endDate;
 
   return {
     pass,
