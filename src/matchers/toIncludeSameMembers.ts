@@ -1,6 +1,6 @@
 import { printDiffOrStringify } from 'jest-matcher-utils';
 import type { MatcherContext, NonStringIterable } from 'src/utils';
-import { areAllPrimitives, toArray, toSameValueKey } from 'src/utils';
+import { areAllPrimitives, matchMembers, toArray, toSameValueKey } from 'src/utils';
 
 const findMemberDiff = (
   equals: (a: unknown, b: unknown) => boolean,
@@ -8,22 +8,11 @@ const findMemberDiff = (
   expected: readonly unknown[],
   stopOnFirstMissing: boolean,
 ) => {
-  const extra = [...actual];
-  const missing: unknown[] = [];
-
-  for (const expectedItem of expected) {
-    const index = extra.findIndex(actualItem => equals(expectedItem, actualItem));
-    if (index === -1) {
-      missing.push(expectedItem);
-      if (stopOnFirstMissing) {
-        break;
-      }
-    } else {
-      extra.splice(index, 1);
-    }
-  }
-
-  return { missing, extra };
+  const { missing, pairedExpected } = matchMembers(expected, actual, equals, stopOnFirstMissing);
+  return {
+    missing: missing.map(index => expected[index]),
+    extra: actual.filter((_, index) => pairedExpected[index] === -1),
+  };
 };
 
 const findPrimitiveMemberDiff = (

@@ -9,6 +9,15 @@ Received:
   <red>[1]</color>"
 `;
 
+exports[`.not.toIncludeSameMembers fails when members only match after re-pairing a looser expected member 1`] = `
+"<dim>expect(</intensity><red>received</color><dim>).not.toIncludeSameMembers(</intensity><green>expected</color><dim>)</intensity>
+
+Expected list to not exactly match the members of:
+  <green>[Anything, 1]</color>
+Received:
+  <red>[1, "a"]</color>"
+`;
+
 exports[`.toIncludeSameMembers fails when actual is missing expected members 1`] = `
 "<dim>expect(</intensity><red>received</color><dim>).toIncludeSameMembers(</intensity><green>expected</color><dim>)</intensity>
 

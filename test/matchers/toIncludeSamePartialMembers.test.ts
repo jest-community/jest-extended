@@ -17,6 +17,10 @@ describe('.toIncludeSamePartialMembers', () => {
     ]);
   });
 
+  test('passes when a looser partial member comes before a stricter one', () => {
+    expect([{ a: 1, b: 2 }, { a: 1 }]).toIncludeSamePartialMembers([{ a: 1 }, { a: 1, b: 2 }]);
+  });
+
   test('passes for non-string iterables', () => {
     expect(new Set([{ hello: 'world' }, { foo: 'bar', baz: 'qux' }])).toIncludeSamePartialMembers([
       { foo: 'bar' },
