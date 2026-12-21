@@ -54,6 +54,43 @@ test('passes when the value being checked becomes the provided value', () => {
   `.trim()}
 </TestFile>
 
+### .toThrowSatisfying(predicate)
+
+Use `.toThrowSatisfying` when checking if a callback function throws an error that satisfies a predicate function or asymmetric matcher.
+
+<TestFile name="toThrowSatisfying">
+  {`test('throws an error satisfying a predicate or asymmetric matcher', () => {
+  class HttpError extends Error {
+    constructor(message, statusCode) {
+      super(message);
+      this.statusCode = statusCode;
+    }
+  }
+
+  expect(() => {
+    throw new HttpError('Internal Server Error', 500);
+  }).toThrowSatisfying(err => err instanceof HttpError && err.statusCode === 500);
+
+  expect(() => {
+    throw new HttpError('Internal Server Error', 500);
+  }).toThrowSatisfying(expect.objectContaining({ statusCode: 500 }));
+
+  expect(() => {
+    throw new HttpError('Not Found', 404);
+  }).not.toThrowSatisfying(err => err.statusCode === 500);
+});`}
+</TestFile>
+
+This works for promise rejections too.
+
+<TestFile name="toThrowSatisfying">
+  {`test('rejects with an error satisfying a predicate', async () => {
+  await expect(Promise.reject(Object.assign(new Error('fail'), { statusCode: 500 }))).rejects.toThrowSatisfying(
+    err => err.statusCode === 500,
+  );
+});`}
+</TestFile>
+
 ### .toThrowWithMessage(type, message)
 
 Use `.toThrowWithMessage` when checking if a callback function throws an error with a given error type and given error message. Message can either be a `String` or a `RegExp`.

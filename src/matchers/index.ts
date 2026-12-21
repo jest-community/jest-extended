@@ -69,6 +69,7 @@ export { toSatisfy } from './toSatisfy';
 export { toSatisfyAll } from './toSatisfyAll';
 export { toSatisfyAny } from './toSatisfyAny';
 export { toStartWith } from './toStartWith';
+export { toThrowSatisfying } from './toThrowSatisfying';
 export { toThrowWithMessage } from './toThrowWithMessage';
 export { toEqualIgnoringWhitespace } from './toEqualIgnoringWhitespace';
 export { toPartiallyContain } from './toPartiallyContain';

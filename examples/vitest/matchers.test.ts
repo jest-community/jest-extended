@@ -144,3 +144,29 @@ test('native call-order matchers accept Vitest mocks', () => {
 test('native failure helper is preserved', () => {
   expect(() => expect.fail('native failure')).toThrow('native failure');
 });
+
+test('toThrowSatisfying checks thrown errors and promise rejections', async () => {
+  class StatusError extends Error {
+    statusCode: number;
+    constructor(message: string, statusCode: number) {
+      super(message);
+      this.statusCode = statusCode;
+    }
+  }
+
+  expect(() => {
+    throw new StatusError('boom', 500);
+  }).toThrowSatisfying<StatusError>(err => err instanceof StatusError && err.statusCode === 500);
+
+  expect(() => {
+    throw new StatusError('boom', 500);
+  }).toThrowSatisfying(expect.objectContaining({ statusCode: 500 }));
+
+  expect(() => {
+    throw new StatusError('boom', 404);
+  }).not.toThrowSatisfying<StatusError>(err => err.statusCode === 500);
+
+  await expect(Promise.reject(new StatusError('boom', 503))).rejects.toThrowSatisfying<StatusError>(
+    err => err.statusCode === 503,
+  );
+});
