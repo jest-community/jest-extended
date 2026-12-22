@@ -1,0 +1,63 @@
+name: 'Sync Node.js Engines'
+
+on:
+  schedule:
+    # 1st and 15th of every month at 07:00 UTC
+    - cron: '0 7 1,15 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync-node-engines:
+    name: Check and sync supported Node.js versions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Use Node.js LTS
+        uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+
+      - name: Sync supported Node.js versions
+        id: sync
+        run: node scripts/sync-node-engines.cjs --github-output "$GITHUB_OUTPUT"
+
+      - name: Open or update Node.js support PR
+        if: steps.sync.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ENGINES_CHANGED: ${{ steps.sync.outputs.engines_changed }}
+          PR_BODY: ${{ steps.sync.outputs.pr_body }}
+        run: |
+          BRANCH="chore/sync-node-engines"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add package.json .github/workflows/ci.yaml
+          if [ -f .changeset/update-node-engines.md ]; then
+            git add .changeset/update-node-engines.md
+          fi
+          git commit -m "chore: update supported Node.js versions"
+          git push --force origin "$BRANCH"
+
+          EXISTING_PR=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')
+          if [ -n "$EXISTING_PR" ]; then
+            gh pr edit "$EXISTING_PR" --body "$PR_BODY"
+          elif [ "$ENGINES_CHANGED" = "true" ]; then
+            gh pr create \
+              --base main \
+              --head "$BRANCH" \
+              --title "chore: update supported Node.js versions" \
+              --body "$PR_BODY"
+          else
+            gh pr create \
+              --base main \
+              --head "$BRANCH" \
+              --label no-changeset \
+              --title "chore: update supported Node.js versions" \
+              --body "$PR_BODY"
+          fi
