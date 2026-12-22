@@ -1,3 +1,4 @@
+import { runInNewContext } from 'vm';
 import * as matcher from 'src/matchers/toBeBefore';
 
 expect.extend(matcher);
@@ -8,6 +9,10 @@ const LATER = new Date('2018-06-02T22:00:00.000Z');
 describe('.toBeBefore', () => {
   test('passes when given an earlier date', () => {
     expect(EARLIER).toBeBefore(LATER);
+  });
+
+  test('passes when given an earlier date from another realm', () => {
+    expect(runInNewContext("new Date('2018-06-01T22:00:00.000Z')")).toBeBefore(LATER);
   });
 
   test('fails when given a later date', () => {

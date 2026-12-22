@@ -1,3 +1,4 @@
+import { runInNewContext } from 'vm';
 import * as matcher from 'src/matchers/toBeAfterOrEqualTo';
 
 expect.extend(matcher);
@@ -12,6 +13,10 @@ describe('.toBeAfterOrEqualTo', () => {
 
   test('passes when given an equal date', () => {
     expect(EARLIER).toBeAfterOrEqualTo(EARLIER);
+  });
+
+  test('passes when given an equal date from another realm', () => {
+    expect(runInNewContext("new Date('2019-09-01T22:00:00.000Z')")).toBeAfterOrEqualTo(EARLIER);
   });
 
   test('fails when given an earlier date', () => {

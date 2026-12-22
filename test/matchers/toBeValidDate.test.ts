@@ -1,3 +1,4 @@
+import { runInNewContext } from 'vm';
 import * as matcher from 'src/matchers/toBeValidDate';
 
 expect.extend(matcher);
@@ -5,6 +6,10 @@ expect.extend(matcher);
 describe('.toBeValidDate', () => {
   test('passes when given a valid date', () => {
     expect(new Date()).toBeValidDate();
+  });
+
+  test('passes when given a valid date from another realm', () => {
+    expect(runInNewContext('new Date()')).toBeValidDate();
   });
 
   test('fails when given an invalid date', () => {
@@ -29,6 +34,10 @@ describe('.not.toBeValidDate', () => {
     [undefined],
     [null],
     [NaN],
+    [{ getTime: () => 0 }],
+    [{ [Symbol.toStringTag]: 'Date' }],
+    [Object.create(Date.prototype)],
+    [runInNewContext("new Date('invalid')")],
   ])('passes when not given a date: %s', given => {
     expect(given).not.toBeValidDate();
   });
