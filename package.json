@@ -25,9 +25,8 @@
     "build": "yarn clean && yarn generate:types && tsc && tsc-alias",
     "lint": "eslint .",
     "lint:fix": "yarn lint --fix",
-    "prepare": "husky",
-    "prepublishOnly": "yarn build",
-    "precommit": "lint-staged",
+    "postinstall": "husky",
+    "prepack": "yarn build",
     "test": "jest --color=true",
     "test:clearCache": "yarn test --clearCache",
     "test:updateSnapshot": "yarn test --updateSnapshot",
@@ -90,7 +89,7 @@
     "node": "^22.11.0 || ^24.11.0 || >=26.13.0"
   },
   "lint-staged": {
-    "*.js": "eslint --fix",
+    "*.{js,mjs,cjs,ts,mts}": "eslint --fix",
     "*.md": "prettier --write"
   },
   "jest": {
