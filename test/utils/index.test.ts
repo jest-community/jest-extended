@@ -1,4 +1,13 @@
-import { contains, containsEntry, determinePropertyMessage, isJestMockOrSpy, isObject, toArray } from 'src/utils';
+import {
+  areAllPrimitives,
+  contains,
+  containsEntry,
+  determinePropertyMessage,
+  isJestMockOrSpy,
+  isObject,
+  toArray,
+  toSameValueKey,
+} from 'src/utils';
 
 let equals;
 
@@ -168,6 +177,42 @@ describe('Utils', () => {
       new Error('err'),
     ])('returns false for non-object or built-in type: %p', val => {
       expect(isObject(val)).toBe(false);
+    });
+  });
+
+  describe('.toSameValueKey', () => {
+    test('maps -0 to a distinct key from +0', () => {
+      expect(toSameValueKey(-0)).not.toBe(toSameValueKey(0));
+      expect(toSameValueKey(-0)).toBe(toSameValueKey(-0));
+    });
+
+    test('returns other primitive values unchanged', () => {
+      const sym = Symbol('test');
+      expect(toSameValueKey(0)).toBe(0);
+      expect(toSameValueKey(1)).toBe(1);
+      expect(toSameValueKey(NaN)).toBeNaN();
+      expect(toSameValueKey('abc')).toBe('abc');
+      expect(toSameValueKey(true)).toBe(true);
+      expect(toSameValueKey(null)).toBeNull();
+      expect(toSameValueKey(undefined)).toBeUndefined();
+      expect(toSameValueKey(1n)).toBe(1n);
+      expect(toSameValueKey(sym)).toBe(sym);
+    });
+  });
+
+  describe('.areAllPrimitives', () => {
+    test('returns true when all elements are primitives', () => {
+      expect(areAllPrimitives([])).toBe(true);
+      expect(areAllPrimitives([null, undefined, true, false, 0, -0, 1, NaN, 'a', 1n, Symbol('s')])).toBe(true);
+    });
+
+    test('returns false when any element is an object, function, boxed primitive, or asymmetric matcher', () => {
+      expect(areAllPrimitives([1, {}])).toBe(false);
+      expect(areAllPrimitives([1, []])).toBe(false);
+      expect(areAllPrimitives([1, () => {}])).toBe(false);
+      expect(areAllPrimitives([1, new String('a')])).toBe(false);
+      expect(areAllPrimitives([1, new Number(1)])).toBe(false);
+      expect(areAllPrimitives([1, expect.any(Number)])).toBe(false);
     });
   });
 });

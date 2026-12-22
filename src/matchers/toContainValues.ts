@@ -1,5 +1,5 @@
 import type { MatcherContext } from 'src/utils';
-import { contains, isObject } from 'src/utils';
+import { areAllPrimitives, contains, isObject, toSameValueKey } from 'src/utils';
 
 /**
  * Use `.toContainValues` when checking if an object contains all of the provided values.
@@ -7,12 +7,19 @@ import { contains, isObject } from 'src/utils';
 export function toContainValues<E = unknown>(this: MatcherContext, actual: unknown, values: readonly E[]) {
   const { printReceived, printExpected, matcherHint } = this.utils;
 
-  const equalityTesters = [...(this.customTesters ?? []), this.utils.iterableEquality];
+  const customTesters = this.customTesters ?? [];
 
   let pass = false;
   if (isObject(actual)) {
     const objectValues = Object.values(actual);
-    pass = values.every(value => contains((a, b) => this.equals(a, b, equalityTesters), objectValues, value));
+    if (customTesters.length === 0 && areAllPrimitives(objectValues) && areAllPrimitives(values)) {
+      const valueSet = new Set(objectValues.map(toSameValueKey));
+      pass = values.every(value => valueSet.has(toSameValueKey(value)));
+    } else {
+      const equalityTesters = [...customTesters, this.utils.iterableEquality];
+      const equals = (a: unknown, b: unknown) => this.equals(a, b, equalityTesters);
+      pass = values.every(value => contains(equals, objectValues, value));
+    }
   }
 
   return {

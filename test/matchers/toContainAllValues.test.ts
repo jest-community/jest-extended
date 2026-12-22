@@ -55,6 +55,17 @@ describe('.toContainAllValues', () => {
     expect(() => expect({ a: 1, b: 1 }).toContainAllValues([1, 2])).toThrowErrorMatchingSnapshot();
   });
 
+  test('handles -0, +0, and NaN consistently with Jest equality', () => {
+    expect({ a: -0, b: 0, c: NaN }).toContainAllValues([NaN, 0, -0]);
+    expect({ a: -0 }).not.toContainAllValues([0]);
+    expect({ a: 0 }).not.toContainAllValues([-0]);
+  });
+
+  test('falls back for asymmetric matchers', () => {
+    expect({ a: 1, b: 'two' }).toContainAllValues([expect.any(String), expect.any(Number)]);
+    expect({ a: 1, b: 'two' }).not.toContainAllValues([expect.any(Boolean), 1]);
+  });
+
   test('fails when given object and expected values have the same unique values with different duplicate counts', () => {
     expect(() => expect({ a: 1, b: 1, c: 2 }).toContainAllValues([1, 2, 2])).toThrowErrorMatchingSnapshot();
   });
