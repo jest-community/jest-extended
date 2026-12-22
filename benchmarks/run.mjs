@@ -162,6 +162,9 @@ function computeRatio(smallUs, largeUs) {
 
 function detectRegression(entry) {
   const flags = [];
+  const smallPct = ((entry.small.headUs - entry.small.baseUs) / Math.max(entry.small.baseUs, 0.001)) * 100;
+  const smallDeltaUs = entry.small.headUs - entry.small.baseUs;
+
   if (entry.large) {
     const pct = ((entry.large.headUs - entry.large.baseUs) / Math.max(entry.large.baseUs, 0.001)) * 100;
     const deltaUs = entry.large.headUs - entry.large.baseUs;
@@ -176,12 +179,11 @@ function detectRegression(entry) {
     ) {
       flags.push(`Scaling ${entry.baseRatio.toFixed(0)}× → ${entry.headRatio.toFixed(0)}×`);
     }
-  } else {
-    const pct = ((entry.small.headUs - entry.small.baseUs) / Math.max(entry.small.baseUs, 0.001)) * 100;
-    const deltaUs = entry.small.headUs - entry.small.baseUs;
-    if (pct > 25 && deltaUs > 5) {
-      flags.push(`Small +${pct.toFixed(0)}% (+${formatUs(deltaUs)})`);
+    if (smallPct > 50 && smallDeltaUs > 5) {
+      flags.push(`Small +${smallPct.toFixed(0)}% (+${formatUs(smallDeltaUs)})`);
     }
+  } else if (smallPct > 25 && smallDeltaUs > 5) {
+    flags.push(`Small +${smallPct.toFixed(0)}% (+${formatUs(smallDeltaUs)})`);
   }
   return flags;
 }
@@ -290,10 +292,16 @@ function renderSingleMarkdown(results, totalMatchers) {
   const scalar = results.filter(r => r.largeUs === null).sort((a, b) => b.smallUs - a.smallUs);
   const candidates = withLarge.filter(r => r.largeUs >= 500 || (r.ratio !== null && r.ratio >= 100));
 
+  const uniqueMatchers = new Set(results.map(r => r.matcher ?? r.name)).size;
+  const caseSummary =
+    results.length !== uniqueMatchers
+      ? `${uniqueMatchers}/${totalMatchers} matchers (${results.length} cases)`
+      : `${uniqueMatchers}/${totalMatchers} matchers`;
+
   const lines = [
     '# Matcher Benchmark Results',
     '',
-    `Generated on Node.js \`${process.version}\` (\`${process.platform}-${process.arch}\`) — ${results.length}/${totalMatchers} matchers, median of ${ROUNDS} rounds (Small: \`N=${SMALL_SIZE}, M=${SMALL_EXPECTED}\`, Large: \`N=${LARGE_SIZE}, M=${LARGE_EXPECTED}\`).`,
+    `Generated on Node.js \`${process.version}\` (\`${process.platform}-${process.arch}\`) — ${caseSummary}, median of ${ROUNDS} rounds (Small: \`N=${SMALL_SIZE}, M=${SMALL_EXPECTED}\`, Large: \`N=${LARGE_SIZE}, M=${LARGE_EXPECTED}\`).`,
     '',
   ];
 
@@ -440,7 +448,9 @@ async function runSingle(opts) {
   }
 
   const filterSet = opts.filter ? new Set(opts.filter) : null;
-  const selected = filterSet ? allCases.filter(c => filterSet.has(c.name)) : allCases;
+  const selected = filterSet
+    ? allCases.filter(c => filterSet.has(c.matcher ?? c.name) || filterSet.has(c.name))
+    : allCases;
 
   const results = [];
   for (const c of selected) {
@@ -448,6 +458,7 @@ async function runSingle(opts) {
     const largeUs = c.large ? await measureSingle(c.large, c.async) : null;
     results.push({
       name: c.name,
+      matcher: c.matcher ?? c.name,
       category: c.category,
       smallUs,
       largeUs,
@@ -499,13 +510,16 @@ async function runCompare(opts) {
     baseEnv.ctx,
   );
   for (const c of baseCases) {
-    if (Object.prototype.hasOwnProperty.call(baseEnv.matchers, c.name)) {
+    const matcherName = c.matcher ?? c.name;
+    if (Object.prototype.hasOwnProperty.call(baseEnv.matchers, matcherName)) {
       baseCaseMap.set(c.name, c);
     }
   }
 
   const filterSet = opts.filter ? new Set(opts.filter) : null;
-  const selected = filterSet ? headCases.filter(c => filterSet.has(c.name)) : headCases;
+  const selected = filterSet
+    ? headCases.filter(c => filterSet.has(c.matcher ?? c.name) || filterSet.has(c.name))
+    : headCases;
 
   const compared = [];
   const addedCases = [];
