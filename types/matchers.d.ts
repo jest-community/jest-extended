@@ -279,7 +279,7 @@ export interface CustomMatchers<R, Mock> {
    *
    * @param {String} key
    */
-  toContainKey(key: string): R;
+  toContainKey<E = unknown>(key: keyof E | string): R;
 
   /**
    * Use `.toContainKeys` when checking if an object has all of the provided keys.
@@ -438,7 +438,10 @@ export interface CustomMatchers<R, Mock> {
    * @param {String | RegExp} message
    */
   toThrowWithMessage(
-    type: (new (...args: any[]) => { message: string }) | ((...args: any[]) => { message: string }),
+    type:
+      | (new (...args: any[]) => { message: string })
+      | (abstract new (...args: any[]) => { message: string })
+      | ((...args: any[]) => { message: string }),
     message: string | RegExp,
   ): R;
 

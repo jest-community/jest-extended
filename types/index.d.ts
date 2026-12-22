@@ -451,7 +451,10 @@ declare global {
        * @param {String | RegExp} message
        */
       toThrowWithMessage(
-        type: (new (...args: any[]) => { message: string }) | ((...args: any[]) => { message: string }),
+        type:
+          | (new (...args: any[]) => { message: string })
+          | (abstract new (...args: any[]) => { message: string })
+          | ((...args: any[]) => { message: string }),
         message: string | RegExp,
       ): R;
 

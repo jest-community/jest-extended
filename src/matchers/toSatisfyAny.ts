@@ -1,7 +1,7 @@
 import type { AsymmetricMatcher, MatcherContext } from 'src/utils';
 import { isAsymmetricMatcher } from 'src/utils';
 
-export function toSatisfyAny<E = unknown>(
+export function toSatisfyAny<E = any>(
   this: MatcherContext,
   actual: unknown,
   expected: ((x: E) => boolean) | AsymmetricMatcher,
