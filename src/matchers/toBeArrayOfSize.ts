@@ -1,6 +1,9 @@
 import type { MatcherContext } from 'src/utils';
 import { determinePropertyMessage } from 'src/utils';
 
+/**
+ * Use `.toBeArrayOfSize` when checking if a value is an `Array` of the expected size.
+ */
 export function toBeArrayOfSize(this: MatcherContext, actual: unknown, expected: number) {
   const { printExpected, printReceived, matcherHint } = this.utils;
 

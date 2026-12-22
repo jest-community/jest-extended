@@ -1,5 +1,8 @@
 import type { MatcherContext } from 'src/utils';
 
+/**
+ * Use `.toBeOdd` when checking if a value is an odd `Number` or `BigInt`.
+ */
 export function toBeOdd(this: MatcherContext, actual: unknown) {
   const { printReceived, matcherHint } = this.utils;
 

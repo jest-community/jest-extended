@@ -1,5 +1,8 @@
 import type { MatcherContext } from 'src/utils';
 
+/**
+ * Use `.toBeFinite` when checking if a value is a `Number`, not `NaN` or `Infinity`, or a `BigInt`.
+ */
 export function toBeFinite(this: MatcherContext, actual: unknown) {
   const { printReceived, matcherHint } = this.utils;
 

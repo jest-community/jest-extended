@@ -1,5 +1,8 @@
 import type { MatcherContext } from 'src/utils';
 
+/**
+ * Use `.toIncludeMultiple` when checking if a `String` includes all of the given substrings.
+ */
 export function toIncludeMultiple(this: MatcherContext, actual: unknown, expected: readonly string[]) {
   const { printReceived, printExpected, matcherHint } = this.utils;
 

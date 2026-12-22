@@ -1,5 +1,8 @@
 import type { MatcherContext } from 'src/utils';
 
+/**
+ * Use `.toBePositive` when checking if a value is a positive `Number` or `BigInt`.
+ */
 export function toBePositive(this: MatcherContext, actual: unknown) {
   const { printReceived, matcherHint } = this.utils;
 

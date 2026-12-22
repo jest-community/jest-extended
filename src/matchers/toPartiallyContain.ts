@@ -1,6 +1,9 @@
 import type { MatcherContext } from 'src/utils';
 import { containsEntry } from 'src/utils';
 
+/**
+ * Use `.toPartiallyContain` when checking if any array value matches the partial member.
+ */
 export function toPartiallyContain<E = unknown>(this: MatcherContext, actual: unknown, expected: E) {
   const { printReceived, printExpected, matcherHint } = this.utils;
 

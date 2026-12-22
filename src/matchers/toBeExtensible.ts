@@ -1,5 +1,8 @@
 import type { MatcherContext } from 'src/utils';
 
+/**
+ * Use `.toBeExtensible` when checking if an object is extensible.
+ */
 export function toBeExtensible(this: MatcherContext, actual: unknown) {
   const { matcherHint, printReceived } = this.utils;
 

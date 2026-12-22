@@ -1,5 +1,8 @@
 import type { MatcherContext } from 'src/utils';
 
+/**
+ * Use `.toBeBefore` when checking if a date occurs before the expected date.
+ */
 export function toBeBefore(this: MatcherContext, actual: unknown, expected: Date) {
   const { matcherHint, printExpected, printReceived } = this.utils;
 

@@ -1,6 +1,9 @@
 import type { MatcherContext, NonStringIterable } from 'src/utils';
 import { contains, toArray } from 'src/utils';
 
+/**
+ * Use `.toIncludeAnyMembers` when checking if an `Array` or non-string `Iterable` contains any of the members of a given set.
+ */
 export function toIncludeAnyMembers<E = unknown>(
   this: MatcherContext,
   actual: unknown,

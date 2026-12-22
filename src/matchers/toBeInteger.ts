@@ -1,5 +1,8 @@
 import type { MatcherContext } from 'src/utils';
 
+/**
+ * Use `.toBeInteger` when checking if a value is an integer.
+ */
 export function toBeInteger(this: MatcherContext, actual: unknown) {
   const { printReceived, matcherHint } = this.utils;
 

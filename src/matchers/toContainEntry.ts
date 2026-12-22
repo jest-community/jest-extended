@@ -1,6 +1,9 @@
 import type { MatcherContext } from 'src/utils';
 import { containsEntry, isObject } from 'src/utils';
 
+/**
+ * Use `.toContainEntry` when checking if an object contains the provided entry.
+ */
 export function toContainEntry<E = unknown>(
   this: MatcherContext,
   actual: unknown,

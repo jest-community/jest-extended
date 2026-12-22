@@ -1,6 +1,9 @@
 import type { MatcherContext } from 'src/utils';
 import { isJestMockOrSpy } from 'src/utils';
 
+/**
+ * Use `.toHaveBeenCalledTimesWith` to check if a `Mock` was called a specific number of times with the expected arguments.
+ */
 export function toHaveBeenCalledTimesWith(
   this: MatcherContext,
   received: unknown,

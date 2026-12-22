@@ -1,6 +1,9 @@
 import type { MatcherContext, NonStringIterable } from 'src/utils';
 import { containsEntry, toArray } from '../utils';
 
+/**
+ * Use `.toIncludeSamePartialMembers` when checking if an `Array` or non-string `Iterable` contains exactly the same partial members as a given set, in any order.
+ */
 export function toIncludeSamePartialMembers<E = unknown>(
   this: MatcherContext,
   actual: unknown,

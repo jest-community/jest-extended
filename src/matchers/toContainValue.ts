@@ -1,6 +1,9 @@
 import type { MatcherContext } from 'src/utils';
 import { contains, isObject } from 'src/utils';
 
+/**
+ * Use `.toContainValue` when checking if an object contains the provided value.
+ */
 export function toContainValue<E = unknown>(this: MatcherContext, actual: unknown, expected: E) {
   const { printReceived, printExpected, matcherHint } = this.utils;
 

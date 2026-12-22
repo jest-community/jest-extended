@@ -1,6 +1,9 @@
 import type { MatcherContext } from 'src/utils';
 import { isJestMockOrSpy } from 'src/utils';
 
+/**
+ * Use `.toHaveBeenCalledOnce` to check if a `Mock` was called exactly one time.
+ */
 export function toHaveBeenCalledOnce(this: MatcherContext, actual: unknown) {
   const { printReceived, printWithType, matcherHint } = this.utils;
 

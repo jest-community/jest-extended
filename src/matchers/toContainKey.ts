@@ -1,6 +1,9 @@
 import type { MatcherContext } from 'src/utils';
 import { isObject } from 'src/utils';
 
+/**
+ * Use `.toContainKey` when checking if an object contains the provided key.
+ */
 export function toContainKey<E = unknown>(this: MatcherContext, actual: unknown, expected: keyof E | string) {
   const { printReceived, printExpected, matcherHint } = this.utils;
 

@@ -1,6 +1,9 @@
 import type { AsymmetricMatcher, MatcherContext } from 'src/utils';
 import { isAsymmetricMatcher } from 'src/utils';
 
+/**
+ * Use `.toSatisfy` when you want to use a custom matcher by supplying a predicate function or asymmetric matcher.
+ */
 export function toSatisfy<E = any>(this: MatcherContext, actual: E, expected: ((x: E) => boolean) | AsymmetricMatcher) {
   const { printReceived, printExpected, matcherHint } = this.utils;
 

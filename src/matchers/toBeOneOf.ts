@@ -1,6 +1,9 @@
 import type { MatcherContext } from 'src/utils';
 import { contains } from 'src/utils';
 
+/**
+ * Use `.toBeOneOf` when checking if a value is a member of a given Array.
+ */
 export function toBeOneOf<E = unknown>(this: MatcherContext, actual: unknown, expected: readonly E[]) {
   const { printReceived, printExpected, matcherHint } = this.utils;
 

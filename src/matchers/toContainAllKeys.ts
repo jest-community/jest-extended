@@ -1,6 +1,9 @@
 import type { MatcherContext } from 'src/utils';
 import { contains, isObject } from 'src/utils';
 
+/**
+ * Use `.toContainAllKeys` when checking if an object only contains all of the provided keys.
+ */
 export function toContainAllKeys<E = unknown>(
   this: MatcherContext,
   actual: unknown,

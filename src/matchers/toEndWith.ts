@@ -1,5 +1,8 @@
 import type { MatcherContext } from 'src/utils';
 
+/**
+ * Use `.toEndWith` when checking if a `String` ends with a given `String` suffix.
+ */
 export function toEndWith(this: MatcherContext, actual: unknown, expected: string) {
   const { printReceived, printExpected, matcherHint } = this.utils;
 

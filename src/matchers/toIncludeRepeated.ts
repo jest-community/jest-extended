@@ -1,5 +1,8 @@
 import type { MatcherContext } from 'src/utils';
 
+/**
+ * Use `.toIncludeRepeated` when checking if a `String` includes the given `String` substring the correct number of times.
+ */
 export function toIncludeRepeated(this: MatcherContext, actual: unknown, expected: string, occurrences: number) {
   const { printReceived, printExpected, matcherHint } = this.utils;
 

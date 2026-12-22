@@ -1,5 +1,8 @@
 import type { MatcherContext } from 'src/utils';
 
+/**
+ * Use `.toBeDateString` when checking if a value is a valid date string.
+ */
 export function toBeDateString(this: MatcherContext, actual: unknown) {
   const { matcherHint, printReceived } = this.utils;
 

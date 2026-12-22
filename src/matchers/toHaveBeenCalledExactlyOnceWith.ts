@@ -2,6 +2,9 @@ import { printDiffOrStringify } from 'jest-matcher-utils';
 import type { MatcherContext } from 'src/utils';
 import { isJestMockOrSpy } from 'src/utils';
 
+/**
+ * Use `.toHaveBeenCalledExactlyOnceWith` to check if a `Mock` was called exactly one time with the expected arguments.
+ */
 export function toHaveBeenCalledExactlyOnceWith(this: MatcherContext, received: unknown, ...expected: unknown[]) {
   const { printReceived, printExpected, printWithType, matcherHint } = this.utils;
 

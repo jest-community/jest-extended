@@ -1,6 +1,9 @@
 import type { MatcherContext } from 'src/utils';
 import { contains, isObject } from 'src/utils';
 
+/**
+ * Use `.toContainAnyValues` when checking if an object contains at least one of the provided values.
+ */
 export function toContainAnyValues<E = unknown>(this: MatcherContext, actual: unknown, expected: readonly E[]) {
   const { printReceived, printExpected, matcherHint } = this.utils;
 

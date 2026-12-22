@@ -1,5 +1,8 @@
 import type { MatcherContext } from 'src/utils';
 
+/**
+ * Use `.toBeBeforeOrEqualTo` when checking if a date equals or occurs before the expected date.
+ */
 export function toBeBeforeOrEqualTo(this: MatcherContext, actual: unknown, expected: Date) {
   const { matcherHint, printExpected, printReceived } = this.utils;
 

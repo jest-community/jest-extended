@@ -77,8 +77,8 @@ _(These scores guide maintainer triage rather than acting as an automatic entitl
 - Place each matcher in its own file at `src/matchers/[matcher].ts` and re-export it from `src/matchers/index.ts` (and `src/vitest.ts` when compatible with Vitest).
 - Export the matcher in the format expected by Jest (`expect.extend`), typing `this: MatcherContext` and using `this.utils` (`matcherHint`, `printExpected`, `printReceived`) consistently in failure messages. Note: the test outcome `message` must be a function returning a string.
 - Add unit tests in `test/matchers/[matcher].test.ts` (and run `yarn test:vitest` when updating `src/vitest.ts` or `vitest.d.mts`).
+- Add a concise prose-only JSDoc comment above the exported matcher function (avoid redundant `@param {Type}` tags) and run `yarn generate:types` (or `yarn build`) to update `types/matchers.d.ts` (and update `vitest.d.mts` if the matcher is excluded from Vitest).
 - Add type tests under `typetests/` and run `yarn test:types` to verify declarations and arity coverage.
-- Add TypeScript declarations in `types/matchers.d.ts` and `types/index.d.ts`.
 - Document the matcher under `website/docs/matchers/` (both the category `.mdx` page and `website/docs/matchers/index.md`).
 - Add a `minor` changeset via `yarn changeset`.
 

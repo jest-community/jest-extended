@@ -24,5 +24,5 @@ with the contributing guidelines (found in the CONTRIBUTING.md file).
 - [ ] Documentation is up to date
 - [ ] No additional lint warnings
 - [ ] Added a changeset via `yarn changeset` (or requested the `no-changeset` label for docs/maintenance)
-- [ ] [Typescript definitions](https://github.com/jest-community/jest-extended/blob/main/types/index.d.ts) are added/updated where relevant
+- [ ] Run `yarn generate:types` (or `yarn build`) to update [`types/matchers.d.ts`](https://github.com/jest-community/jest-extended/blob/main/types/matchers.d.ts) where relevant
 - [ ] If adding a new matcher, it meets the [Matcher Inclusion Criteria](https://github.com/jest-community/jest-extended/blob/main/CONTRIBUTING.md#matcher-inclusion-criteria) (consider opening an issue first if borderline)

@@ -1,6 +1,9 @@
 import type { JestMockOrSpy, MatcherContext, MatcherUtils } from 'src/utils';
 import { isJestMockOrSpy } from 'src/utils';
 
+/**
+ * Use `.toHaveBeenCalledBefore` when checking if a `Mock` was called before another `Mock`.
+ */
 export function toHaveBeenCalledBefore(
   this: MatcherContext,
   actual: unknown,

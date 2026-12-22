@@ -1,6 +1,9 @@
 import type { AsymmetricMatcher, MatcherContext } from 'src/utils';
 import { isAsymmetricMatcher } from 'src/utils';
 
+/**
+ * Use `.toThrowSatisfying` when checking if a callback function throws an error that satisfies a predicate function or asymmetric matcher.
+ */
 export function toThrowSatisfying<E = any>(
   this: MatcherContext,
   callbackOrPromiseReturn: () => void,

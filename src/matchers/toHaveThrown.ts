@@ -36,6 +36,9 @@ const matchesExpected = (
 const formatThrownValues = (values: unknown[], printReceived: (value: unknown) => string): string =>
   values.map(value => `  ${printReceived(value)}`).join('\n');
 
+/**
+ * Use `.toHaveThrown` when checking if a `Mock` threw an error.
+ */
 export function toHaveThrown(this: MatcherContext, received: unknown, expected?: unknown) {
   const { printReceived, printExpected, printWithType, matcherHint } = this.utils;
   const hasExpected = expected !== undefined;

@@ -1,6 +1,9 @@
 import type { AsymmetricMatcher, MatcherContext } from 'src/utils';
 import { isAsymmetricMatcher } from 'src/utils';
 
+/**
+ * Use `.toSatisfyAny` when you want to use a custom matcher by supplying a predicate function or asymmetric matcher for any matching value in an array.
+ */
 export function toSatisfyAny<E = any>(
   this: MatcherContext,
   actual: unknown,

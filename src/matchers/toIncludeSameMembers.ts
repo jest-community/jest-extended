@@ -26,6 +26,9 @@ const findMemberDiff = (
   return { missing, extra };
 };
 
+/**
+ * Use `.toIncludeSameMembers` when checking if two `Array`s or non-string `Iterable`s contain equal values, in any order.
+ */
 export function toIncludeSameMembers<E = unknown>(
   this: MatcherContext,
   actual: unknown,
