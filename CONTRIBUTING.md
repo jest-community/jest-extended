@@ -9,7 +9,7 @@ Thanks for being willing to contribute!
 
 1. Fork and clone the repo
 2. `$ yarn install` to install dependencies
-3. `$ yarn test` to validate you've got it working
+3. `$ yarn test` to validate you've got it working (you can also run `yarn build`, `yarn lint`, `yarn typecheck`, `yarn test:types`, and `yarn test:vitest`)
 4. Create a branch for your PR
 
 `yarn build` and `yarn typecheck` use TypeScript 7, installed as `@typescript/native`. The `typescript` dependency aliases
@@ -75,8 +75,9 @@ _(These scores guide maintainer triage rather than acting as an automatic entitl
 #### Implementing a New Matcher
 
 - Place each matcher in its own file at `src/matchers/[matcher].ts` and re-export it from `src/matchers/index.ts` (and `src/vitest.ts` when compatible with Vitest).
-- Export the matcher in the format expected by Jest (`expect.extend`). Note: the test outcome `message` must be a function returning a string.
-- Add unit tests in `test/matchers/[matcher].test.ts`.
+- Export the matcher in the format expected by Jest (`expect.extend`), typing `this: MatcherContext` and using `this.utils` (`matcherHint`, `printExpected`, `printReceived`) consistently in failure messages. Note: the test outcome `message` must be a function returning a string.
+- Add unit tests in `test/matchers/[matcher].test.ts` (and run `yarn test:vitest` when updating `src/vitest.ts` or `vitest.d.mts`).
+- Add type tests under `typetests/` and run `yarn test:types` to verify declarations and arity coverage.
 - Add TypeScript declarations in `types/matchers.d.ts` and `types/index.d.ts`.
 - Document the matcher under `website/docs/matchers/` (both the category `.mdx` page and `website/docs/matchers/index.md`).
 - Add a `minor` changeset via `yarn changeset`.
@@ -97,7 +98,7 @@ checkout linked to the existing Vercel project.
 Once you are ready to commit the changes, please use the below commands
 
 1. `git add <files to be committed>`
-2. `git commit -m 'A meaningful message`
+2. `git commit -m 'A meaningful message'`
 
 _Note: please use present tense in commit messages i.e. `Add feature X` and not ~`Added feature X`~_
 
