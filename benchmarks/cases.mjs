@@ -48,6 +48,10 @@ export function buildCases(matchers, ctx) {
   const missArrL = Array.from({ length: LARGE_EXPECTED }, (_, i) => `miss${i}`);
   const objArrS = makeObjArr(SMALL_SIZE);
   const objArrL = makeObjArr(LARGE_SIZE);
+  const objArrCopyS = makeObjArr(SMALL_SIZE);
+  const objArrCopyL = makeObjArr(LARGE_SIZE);
+  const objOfObjsS = Object.fromEntries(objArrS.map((v, i) => [`k${i}`, v]));
+  const objOfObjsL = Object.fromEntries(objArrL.map((v, i) => [`k${i}`, v]));
   const partialArrS = makePartialArr(SMALL_SIZE);
   const partialArrL = makePartialArr(LARGE_SIZE);
 
@@ -173,6 +177,13 @@ export function buildCases(matchers, ctx) {
       small: () => matchers.toContainAllValues.call(ctx, objS, revValsS),
       large: () => matchers.toContainAllValues.call(ctx, objL, revValsL),
     },
+    {
+      name: 'toContainAllValues (objects)',
+      matcher: 'toContainAllValues',
+      category: 'Object Values',
+      small: () => matchers.toContainAllValues.call(ctx, objOfObjsS, objArrCopyS),
+      large: () => matchers.toContainAllValues.call(ctx, objOfObjsL, objArrCopyL),
+    },
 
     {
       name: 'toIncludeAnyMembers',
@@ -193,6 +204,13 @@ export function buildCases(matchers, ctx) {
       large: () => matchers.toIncludeSameMembers.call(ctx, arrL, revArrL),
     },
     {
+      name: 'toIncludeSameMembers (objects)',
+      matcher: 'toIncludeSameMembers',
+      category: 'Array / Iterable',
+      small: () => matchers.toIncludeSameMembers.call(ctx, objArrS, objArrCopyS),
+      large: () => matchers.toIncludeSameMembers.call(ctx, objArrL, objArrCopyL),
+    },
+    {
       name: 'toIncludeAllPartialMembers',
       category: 'Array / Iterable',
       small: () => matchers.toIncludeAllPartialMembers.call(ctx, objArrS, partialArrS.slice(0, SMALL_EXPECTED)),
@@ -203,6 +221,13 @@ export function buildCases(matchers, ctx) {
       category: 'Array / Iterable',
       small: () => matchers.toIncludeSamePartialMembers.call(ctx, objArrS, revPartialS),
       large: () => matchers.toIncludeSamePartialMembers.call(ctx, objArrL, revPartialL),
+    },
+    {
+      name: 'toIncludeSamePartialMembers (in-order)',
+      matcher: 'toIncludeSamePartialMembers',
+      category: 'Array / Iterable',
+      small: () => matchers.toIncludeSamePartialMembers.call(ctx, objArrS, partialArrS),
+      large: () => matchers.toIncludeSamePartialMembers.call(ctx, objArrL, partialArrL),
     },
     {
       name: 'toPartiallyContain',
@@ -424,8 +449,8 @@ export function buildCases(matchers, ctx) {
 
 export function checkCoverage(matchers, cases) {
   const exported = Object.keys(matchers);
-  const covered = new Set(cases.map(c => c.name));
+  const covered = new Set(cases.map(c => c.matcher ?? c.name));
   const missing = exported.filter(name => !covered.has(name));
-  const extra = cases.map(c => c.name).filter(name => !Object.prototype.hasOwnProperty.call(matchers, name));
+  const extra = [...covered].filter(name => !Object.prototype.hasOwnProperty.call(matchers, name));
   return { total: exported.length, missing, extra };
 }

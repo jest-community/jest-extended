@@ -13,7 +13,6 @@ on:
 
 permissions:
   contents: read
-  pull-requests: write
 
 jobs:
   benchmark:
@@ -101,27 +100,17 @@ jobs:
           node benchmarks/run.mjs --dist dist --markdown > ../report.md
           cat ../report.md >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Comment benchmark report on PR
+      - name: Save PR metadata for comment workflow
         if: github.event_name == 'pull_request' && steps.changed.outputs.run == 'true'
-        continue-on-error: true
-        uses: actions/github-script@v9
+        run: |
+          mkdir -p benchmark-report
+          cp report.md benchmark-report/report.md
+          printf '%s\n' "${{ github.event.pull_request.number }}" > benchmark-report/pr-number.txt
+
+      - name: Upload benchmark report artifact
+        if: github.event_name == 'pull_request' && steps.changed.outputs.run == 'true'
+        uses: actions/upload-artifact@v4
         with:
-          script: |
-            const fs = require('node:fs');
-            const body = fs.readFileSync('report.md', 'utf8');
-            const marker = '<!-- jest-extended-benchmark-report -->';
-            const { owner, repo } = context.repo;
-            const issue_number = context.issue.number;
-
-            const comments = await github.paginate(github.rest.issues.listComments, {
-              owner,
-              repo,
-              issue_number,
-            });
-            const existing = comments.find(c => c.body && c.body.includes(marker));
-
-            if (existing) {
-              await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
-            } else {
-              await github.rest.issues.createComment({ owner, repo, issue_number, body });
-            }
+          name: matcher-benchmark-report
+          path: benchmark-report/
+          retention-days: 1
