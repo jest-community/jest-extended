@@ -74,4 +74,3 @@ Run commands via `corepack yarn ...` if `yarn` is not directly on `PATH`. In a n
   - On Windows PowerShell 5.1, pass GitHub comment bodies via `--body-file` (UTF-8) or plain ASCII to avoid UTF-8 character mangling.
 - **CI & documentation previews**:
   - Vercel auto-deploys `main` and `next` only; PR previews are triggered manually by maintainers.
-  - `Test on macOS-latest using Node.js LTS` occasionally cancels transiently with `0` executed steps — verify whether any step ran before diagnosing a code failure.

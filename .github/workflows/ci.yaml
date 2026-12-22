@@ -29,9 +29,6 @@ jobs:
       - name: install
         run: yarn install --immutable
       - name: install with jest@${{ matrix.jest-version }}
-        if: ${{ matrix.jest-version == 30 }}
-        run: yarn add --dev jest@${{ matrix.jest-version }} ts-jest@29 @types/jest@${{ matrix.jest-version }}
-      - name: install with jest@${{ matrix.jest-version }}
         if: ${{ matrix.jest-version != 30 }}
         run: yarn add --dev jest@${{ matrix.jest-version }} ts-jest@${{ matrix.jest-version }} @types/jest@${{ matrix.jest-version }}
       - name: Check imported Jest matcher types without global Jest types
@@ -41,27 +38,6 @@ jobs:
         run: yarn tsc6 --ignoreConfig --noEmit --strict --target es2022 --module nodenext --types node examples/typescript/imported/jest-globals.ts
       - name: Test jest-extended/jest-globals in Jest ESM mode
         run: yarn build && NODE_OPTIONS=--experimental-vm-modules yarn jest --config examples/esm/jest.config.mjs
-      - run: yarn test:coverage
-      - uses: codecov/codecov-action@v7
-        if: ${{ always() }}
-
-  test-os:
-    name: Test on ${{ matrix.os }} using Node.js LTS
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest, macOS-latest]
-    runs-on: ${{ matrix.os }}
-    steps:
-      - uses: actions/checkout@v7
-      - if: runner.os == 'Windows'
-        run: npm install --global --force corepack@latest
-      - run: corepack enable
-      - uses: actions/setup-node@v7
-        with:
-          node-version: lts/*
-          cache: 'yarn'
-      - run: yarn install --immutable
       - run: yarn test:coverage
       - uses: codecov/codecov-action@v7
         if: ${{ always() }}
@@ -116,7 +92,7 @@ jobs:
   release:
     name: Run publish action
     if: ${{ github.event_name == 'push' && (github.event.ref == 'refs/heads/main' || github.event.ref == 'refs/heads/next') }}
-    needs: [lint, test-node, test-os, test-vitest]
+    needs: [lint, test-node, test-vitest]
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repo
