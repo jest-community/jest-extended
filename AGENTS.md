@@ -70,4 +70,7 @@ Run commands via `corepack yarn ...` if `yarn` is not directly on `PATH`. In a n
   - Stage only intended paths (`git add <files>`).
   - When updating a contributor's fork PR (`maintainerCanModify: true`), GitHub's Contents API returns `403`; fetch the PR head locally, merge `main` (prefer `git merge` over force-pushing onto contributor branches unless asked to rebase), push a normal commit, and verify the live PR diff.
   - **Never merge a PR, close an issue, or post public GitHub comments unless the user explicitly asks you to.** When triaging or reviewing, engage the user's stated concerns/tradeoffs directly and show proposed closing/review comments for confirmation first.
-- **Documentation previews**: Vercel auto-deploys `main` and `next` only; PR previews are triggered manually by maintainers.
+  - On Windows PowerShell 5.1, pass GitHub comment bodies via `--body-file` (UTF-8) or plain ASCII to avoid UTF-8 character mangling.
+- **CI & documentation previews**:
+  - Vercel auto-deploys `main` and `next` only; PR previews are triggered manually by maintainers.
+  - `Test on macOS-latest using Node.js LTS` occasionally cancels transiently with `0` executed steps — verify whether any step ran before diagnosing a code failure.
