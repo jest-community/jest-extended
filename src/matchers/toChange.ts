@@ -3,7 +3,7 @@ import type { MatcherContext } from 'src/utils';
 /**
  * Use `.toChange` when checking if a value has changed.
  */
-export function toChange(this: MatcherContext, mutator: () => unknown | void, checker: () => unknown) {
+export function toChange<E = unknown>(this: MatcherContext, mutator: () => unknown | void, checker: () => E) {
   const { printReceived: print, matcherHint: hint } = this.utils;
 
   const before = checker();
