@@ -67,4 +67,5 @@ export { toResolve } from './matchers/toResolve';
 export { toSatisfyAll } from './matchers/toSatisfyAll';
 export { toSatisfyAny } from './matchers/toSatisfyAny';
 export { toStartWith } from './matchers/toStartWith';
+export { toThrowSatisfying } from './matchers/toThrowSatisfying';
 export { toThrowWithMessage } from './matchers/toThrowWithMessage';

@@ -438,6 +438,13 @@ declare global {
       toIncludeMultiple(substring: readonly string[]): R;
 
       /**
+       * Use `.toThrowSatisfying` when checking if a callback function throws an error that satisfies a predicate function or asymmetric matcher.
+       *
+       * @param {Function | AsymmetricMatcher} predicate
+       */
+      toThrowSatisfying<E = any>(predicate: ((error: E) => boolean) | AsymmetricMatcher): R;
+
+      /**
        * Use `.toThrowWithMessage` when checking if a callback function throws an error of a given type with a given error message.
        *
        * @param {Function} type

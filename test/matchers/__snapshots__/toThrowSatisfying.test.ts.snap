@@ -1,0 +1,68 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`.not.toThrowSatisfying Async fails on rejects when rejected error satisfies predicate 1`] = `
+"<dim>expect(</intensity><red>function</color><dim>).not.toThrowSatisfying(</intensity><green>predicate</color><dim>)</intensity>
+
+Expected thrown error to not satisfy:
+  <green>[Function hasExitCode1]</color>
+Thrown:
+  <red>[ExecutionError: Command failed]</color>"
+`;
+
+exports[`.not.toThrowSatisfying fails when thrown error satisfies predicate 1`] = `
+"<dim>expect(</intensity><red>function</color><dim>).not.toThrowSatisfying(</intensity><green>predicate</color><dim>)</intensity>
+
+Expected thrown error to not satisfy:
+  <green>[Function hasExitCode1]</color>
+Thrown:
+  <red>[ExecutionError: Command failed]</color>"
+`;
+
+exports[`.toThrowSatisfying Async fails on rejects when predicate is invalid 1`] = `
+"<dim>expect(</intensity><red>function</color><dim>).toThrowSatisfying(</intensity><green>predicate</color><dim>)</intensity>
+
+Expected predicate to be a function or asymmetric matcher but instead "not a predicate" was found"
+`;
+
+exports[`.toThrowSatisfying Async fails on rejects when rejected error does not satisfy predicate 1`] = `
+"<dim>expect(</intensity><red>function</color><dim>).toThrowSatisfying(</intensity><green>predicate</color><dim>)</intensity>
+
+Expected thrown error to satisfy:
+  <green>[Function hasExitCode0]</color>
+Thrown:
+  <red>[ExecutionError: Command failed]</color>"
+`;
+
+exports[`.toThrowSatisfying fails when callback does not throw 1`] = `
+"<dim>expect(</intensity><red>function</color><dim>).toThrowSatisfying(</intensity><green>predicate</color><dim>)</intensity>
+
+Expected the function to throw an error.
+But it didn't throw anything."
+`;
+
+exports[`.toThrowSatisfying fails when callback function is not provided 1`] = `
+"<dim>expect(</intensity><red>function</color><dim>).toThrowSatisfying(</intensity><green>predicate</color><dim>)</intensity>
+
+Received value must be a function but instead "undefined" was found"
+`;
+
+exports[`.toThrowSatisfying fails when predicate is not provided 1`] = `
+"<dim>expect(</intensity><red>function</color><dim>).toThrowSatisfying(</intensity><green>predicate</color><dim>)</intensity>
+
+Expected predicate to be a function or asymmetric matcher but instead "undefined" was found"
+`;
+
+exports[`.toThrowSatisfying fails when received value is not a function 1`] = `
+"<dim>expect(</intensity><red>function</color><dim>).toThrowSatisfying(</intensity><green>predicate</color><dim>)</intensity>
+
+Received value must be a function but instead "2" was found"
+`;
+
+exports[`.toThrowSatisfying fails when thrown error does not satisfy predicate function 1`] = `
+"<dim>expect(</intensity><red>function</color><dim>).toThrowSatisfying(</intensity><green>predicate</color><dim>)</intensity>
+
+Expected thrown error to satisfy:
+  <green>[Function hasExitCode0]</color>
+Thrown:
+  <red>[ExecutionError: Command failed]</color>"
+`;

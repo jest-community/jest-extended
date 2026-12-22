@@ -46,6 +46,7 @@ sidebar_position: 1
 - [.toChange()](/docs/matchers/function/#tochange)
 - [.toChangeBy()](/docs/matchers/function/#tochangeby)
 - [.toChangeTo()](/docs/matchers/function/#tochangeto)
+- [.toThrowSatisfying(predicate)](/docs/matchers/function/#tothrowsatisfyingpredicate)
 - [.toThrowWithMessage()](/docs/matchers/function/#tothrowwithmessagetype-message)
 
 ## [Mock](/docs/matchers/mock)
