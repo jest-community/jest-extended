@@ -16,6 +16,7 @@ function parseArgs(argv) {
     compare: null,
     filter: null,
     output: null,
+    ifChanged: false,
     checkCoverage: false,
     json: false,
     markdown: false,
@@ -34,6 +35,8 @@ function parseArgs(argv) {
         .filter(Boolean);
     } else if (arg === '--output') {
       opts.output = argv[++i];
+    } else if (arg === '--if-changed') {
+      opts.ifChanged = true;
     } else if (arg === '--check-coverage') {
       opts.checkCoverage = true;
     } else if (arg === '--json') {
@@ -181,6 +184,95 @@ function detectRegression(entry) {
     }
   }
   return flags;
+}
+
+function parseDurationUs(text) {
+  const trimmed = text.trim();
+  if (trimmed === '—') return null;
+  const match = trimmed.match(/^([\d.]+)\s*(ms|µs)$/);
+  if (!match) return null;
+  const value = Number(match[1]);
+  return match[2] === 'ms' ? value * 1000 : value;
+}
+
+function parseResultsMarkdown(markdown) {
+  const headerMatch = markdown.match(/Generated on Node\.js `v(\d+)\.[^`]+` \(`([^`]+)`\)/);
+  const matchers = new Map();
+  let inFullSection = false;
+
+  for (const line of markdown.split(/\r?\n/)) {
+    if (
+      line.startsWith('## Collection, Object, String & Mock Matchers') ||
+      line.startsWith('## Scalar, Type, Date, Function & Promise Matchers')
+    ) {
+      inFullSection = true;
+      continue;
+    }
+    if (line.startsWith('## ')) {
+      inFullSection = false;
+      continue;
+    }
+    if (!inFullSection || !line.startsWith('| `')) continue;
+
+    const cols = line
+      .split('|')
+      .slice(1, -1)
+      .map(c => c.trim());
+    const nameMatch = cols[0]?.match(/^`([^`]+)`$/);
+    if (!nameMatch) continue;
+    const smallUs = parseDurationUs(cols[2] ?? '');
+    const largeUs = cols.length >= 4 ? parseDurationUs(cols[3] ?? '') : null;
+    matchers.set(nameMatch[1], { smallUs, largeUs });
+  }
+
+  return {
+    nodeMajor: headerMatch ? headerMatch[1] : null,
+    platform: headerMatch ? headerMatch[2] : null,
+    matchers,
+  };
+}
+
+function findMeaningfulChanges(previousMarkdown, results) {
+  const prev = parseResultsMarkdown(previousMarkdown);
+  const reasons = [];
+  const currentNodeMajor = process.versions.node.split('.')[0];
+  const currentPlatform = `${process.platform}-${process.arch}`;
+
+  if (prev.nodeMajor !== currentNodeMajor || prev.platform !== currentPlatform) {
+    reasons.push(
+      `environment changed (Node v${prev.nodeMajor} ${prev.platform} → Node v${currentNodeMajor} ${currentPlatform})`,
+    );
+  }
+
+  const nextNames = new Set(results.map(r => r.name));
+  const added = results.filter(r => !prev.matchers.has(r.name)).map(r => r.name);
+  const removed = [...prev.matchers.keys()].filter(name => !nextNames.has(name));
+  if (added.length > 0) reasons.push(`added matchers: ${added.join(', ')}`);
+  if (removed.length > 0) reasons.push(`removed matchers: ${removed.join(', ')}`);
+
+  const shifted = [];
+  for (const r of results) {
+    const p = prev.matchers.get(r.name);
+    if (!p) continue;
+    if (r.largeUs !== null && p.largeUs !== null) {
+      const delta = Math.abs(r.largeUs - p.largeUs);
+      const pct = (delta / Math.max(p.largeUs, 0.001)) * 100;
+      if (pct >= 40 && delta >= 1000) {
+        shifted.push(`${r.name} (Large ${formatDelta(p.largeUs, r.largeUs)})`);
+      }
+    } else if (r.smallUs !== null && p.smallUs !== null) {
+      const delta = Math.abs(r.smallUs - p.smallUs);
+      const pct = (delta / Math.max(p.smallUs, 0.001)) * 100;
+      if (pct >= 50 && delta >= 25) {
+        shifted.push(`${r.name} (Small ${formatDelta(p.smallUs, r.smallUs)})`);
+      }
+    }
+  }
+  if (shifted.length > 0) {
+    reasons.push(`timing changes beyond jitter threshold: ${shifted.join(', ')}`);
+  }
+
+  return reasons;
 }
 
 function writeOutput(content, outputPath) {
@@ -372,7 +464,17 @@ async function runSingle(opts) {
     };
     writeOutput(JSON.stringify(payload, null, 2), opts.output);
   } else {
-    writeOutput(renderSingleMarkdown(results, total), opts.output);
+    const rendered = renderSingleMarkdown(results, total);
+    if (opts.ifChanged && opts.output && fs.existsSync(path.resolve(opts.output))) {
+      const previous = fs.readFileSync(path.resolve(opts.output), 'utf8');
+      const reasons = findMeaningfulChanges(previous, results);
+      if (reasons.length === 0) {
+        console.log(`Skipped updating ${opts.output}: all ${results.length} matchers are within jitter threshold.`);
+        return;
+      }
+      console.log(`Updating ${opts.output}: ${reasons.join('; ')}.`);
+    }
+    writeOutput(rendered, opts.output);
   }
 }
 

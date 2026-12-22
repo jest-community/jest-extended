@@ -32,7 +32,7 @@ jobs:
 
       - name: Run full benchmark suite
         run: |
-          yarn bench:update
+          node benchmarks/run.mjs --markdown --output benchmarks/RESULTS.md --if-changed
           node benchmarks/run.mjs --json --output benchmarks/results.json
           cat benchmarks/RESULTS.md >> "$GITHUB_STEP_SUMMARY"
 
