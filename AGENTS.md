@@ -40,9 +40,9 @@ Run commands via `corepack yarn ...` if `yarn` is not directly on `PATH`. In a n
 - **Nullish & own-property safety**: Prefer explicit `actual === null || actual === undefined` checks, and use `Object.hasOwn(obj, key)` rather than `obj.hasOwnProperty(key)` (which breaks on `Object.create(null)` or shadowed `hasOwnProperty`).
 - **Deep equality, iterables & performance fast paths**:
   - When delegating to `this.equals`, pass `[...(this.customTesters ?? []), this.utils.iterableEquality]` so `Map`, `Set`, and nested asymmetric matchers compare accurately.
-  - When adding `Set`/`Map` fast paths, guard against `this.customTesters?.length`, asymmetric matchers (`isAsymmetricMatcher`), and `Object.is` vs. `SameValueZero` (`-0` vs `+0` — normalize `-0` with a sentinel `Symbol` if needed — and `NaN`) so optimizations never silently change semantics.
+  - When adding `Set`/`Map` fast paths, guard against `this.customTesters?.length`, asymmetric matchers (`isAsymmetricMatcher`), and `Object.is` vs. `SameValueZero` (`-0` vs `+0` and `NaN`) so optimizations never silently change semantics.
 - **Strings, regexes & sparse arrays**:
-  - Escape literal substrings before constructing `new RegExp(...)` unless regex semantics are part of the documented contract, never put the `/g` flag on module-level regexes used with `.test()`, and preserve `RegExp.lastIndex` when testing caller-supplied regexes.
+  - Escape literal substrings before constructing `new RegExp(...)` unless regex semantics are part of the documented contract, and never put the `/g` flag on module-level regexes used with `.test()`.
   - Do not use `array.find(...) !== undefined` to check membership/predicates when `undefined` or sparse array holes are possible; use `findIndex` or index checks (`i in array`).
 - **No deferred `this.dontThrow()` matchers**: `fail()` throws synchronously (`: never`). Avoid `this.dontThrow()` / `suppressedErrors` because Jest misattributes suppressed errors under `test.concurrent` and `test.failing`.
 
@@ -67,10 +67,7 @@ Run commands via `corepack yarn ...` if `yarn` is not directly on `PATH`. In a n
   - Check `git diff` / `.changeset/` before adding a changeset so existing PR changesets are not duplicated.
   - Documentation-only, CI, and internal maintenance PRs use the `no-changeset` GitHub label instead of a changeset file (Dependabot and Renovate auto-apply `no-changeset`).
 - **Git & PR collaboration**:
-  - `origin` is the contributor fork and `upstream` is `jest-community/jest-extended`; fetch and branch from `upstream/main`, and stage only intended paths (`git add <files>`).
-  - When updating a contributor's fork PR (`maintainerCanModify: true`), GitHub's Contents API returns `403`; fetch the PR head locally, merge `upstream/main` (prefer `git merge` over force-pushing onto contributor branches unless asked to rebase), push a normal commit, and verify the live PR diff. When superseding a stale contributor PR with a new PR, preserve `Co-authored-by:` attribution.
-  - **Never merge a PR, close an issue, or post public GitHub comments unless the user explicitly asks you to.** When triaging or reviewing, engage the user's stated concerns/tradeoffs directly and show proposed closing/review comments for confirmation first (thanking the author, linking the relevant `CONTRIBUTING.md` anchor or Jest docs, and providing a concrete workaround when declining).
-  - On Windows PowerShell 5.1, pass GitHub comment bodies via `--body-file` (UTF-8) or plain ASCII to avoid UTF-8 character mangling.
-- **CI & documentation previews**:
-  - Vercel auto-deploys `main` and `next` only; PR previews are triggered manually by maintainers.
-  - `Test on macOS-latest using Node.js LTS` occasionally cancels transiently with `0` executed steps — verify whether any step ran before diagnosing a code failure.
+  - Stage only intended paths (`git add <files>`).
+  - When updating a contributor's fork PR (`maintainerCanModify: true`), GitHub's Contents API returns `403`; fetch the PR head locally, merge `main` (prefer `git merge` over force-pushing onto contributor branches unless asked to rebase), push a normal commit, and verify the live PR diff.
+  - **Never merge a PR, close an issue, or post public GitHub comments unless the user explicitly asks you to.** When triaging or reviewing, engage the user's stated concerns/tradeoffs directly and show proposed closing/review comments for confirmation first.
+- **Documentation previews**: Vercel auto-deploys `main` and `next` only; PR previews are triggered manually by maintainers.
