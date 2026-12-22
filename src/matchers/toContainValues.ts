@@ -7,7 +7,7 @@ export function toContainValues<E = unknown>(this: MatcherContext, actual: unkno
   const equalityTesters = [...(this.customTesters ?? []), this.utils.iterableEquality];
 
   let pass = false;
-  if (typeof actual === 'object' && actual !== null && !Array.isArray(actual)) {
+  if (typeof actual === 'object' && actual !== null) {
     const values = Object.values(actual as Record<string, unknown>);
     pass = expected.every(value => contains((a, b) => this.equals(a, b, equalityTesters), values, value));
   }
