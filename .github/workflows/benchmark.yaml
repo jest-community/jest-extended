@@ -109,7 +109,7 @@ jobs:
 
       - name: Upload benchmark report artifact
         if: github.event_name == 'pull_request' && steps.changed.outputs.run == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: matcher-benchmark-report
           path: benchmark-report/
