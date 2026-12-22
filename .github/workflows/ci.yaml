@@ -142,3 +142,16 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Label Release Pull Request
+        if: steps.changesets.outputs.pr-number
+        uses: actions/github-script@v9
+        env:
+          PR_NUMBER: ${{ steps.changesets.outputs.pr-number }}
+        with:
+          script: |
+            await github.rest.issues.addLabels({
+              ...context.repo,
+              issue_number: Number(process.env.PR_NUMBER),
+              labels: ['no-changeset'],
+            });
