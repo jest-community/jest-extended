@@ -1,17 +1,20 @@
 import type { MatcherContext } from 'src/utils';
 import { isObject } from 'src/utils';
 
-export function toContainAllValues<E = unknown>(this: MatcherContext, actual: unknown, expected: readonly E[]) {
+/**
+ * Use `.toContainAllValues` when checking if an object only contains all of the provided values.
+ */
+export function toContainAllValues<E = unknown>(this: MatcherContext, actual: unknown, values: readonly E[]) {
   const { printReceived, printExpected, matcherHint } = this.utils;
 
   const equalityTesters = [...(this.customTesters ?? []), this.utils.iterableEquality];
 
   let pass = false;
   if (isObject(actual)) {
-    const values = Object.values(actual);
-    if (values.length === expected.length) {
-      const remaining = [...values];
-      pass = expected.every(expectedValue => {
+    const objectValues = Object.values(actual);
+    if (objectValues.length === values.length) {
+      const remaining = [...objectValues];
+      pass = values.every(expectedValue => {
         const index = remaining.findIndex(objectValue => this.equals(expectedValue, objectValue, equalityTesters));
         if (index === -1) {
           return false;
@@ -29,13 +32,13 @@ export function toContainAllValues<E = unknown>(this: MatcherContext, actual: un
         ? matcherHint('.not.toContainAllValues') +
           '\n\n' +
           'Expected object to not contain all values:\n' +
-          `  ${printExpected(expected)}\n` +
+          `  ${printExpected(values)}\n` +
           'Received:\n' +
           `  ${printReceived(actual)}`
         : matcherHint('.toContainAllValues') +
           '\n\n' +
           'Expected object to contain all values:\n' +
-          `  ${printExpected(expected)}\n` +
+          `  ${printExpected(values)}\n` +
           'Received:\n' +
           `  ${printReceived(actual)}`,
   };

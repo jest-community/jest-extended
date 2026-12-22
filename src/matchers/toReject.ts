@@ -1,5 +1,8 @@
 import type { MatcherContext } from 'src/utils';
 
+/**
+ * Use `.toReject` when checking if a promise rejects.
+ */
 export async function toReject(this: MatcherContext, actual: Promise<unknown>) {
   const { matcherHint, printReceived } = this.utils;
 

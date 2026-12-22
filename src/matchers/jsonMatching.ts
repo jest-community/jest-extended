@@ -12,6 +12,9 @@ function parseJSON(received: unknown): unknown {
   return undefined;
 }
 
+/**
+ * Matches a JSON string whose parsed value deeply equals the expected value, which may contain asymmetric matchers.
+ */
 export function jsonMatching(this: MatcherContext, received: unknown, expected: unknown) {
   const { matcherHint, printExpected, printReceived } = this.utils;
   const parsed = parseJSON(received);

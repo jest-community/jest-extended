@@ -1,5 +1,8 @@
 import type { MatcherContext } from 'src/utils';
 
+/**
+ * Use `.toBeBigInt` when checking if a value is a `BigInt`.
+ */
 export function toBeBigInt(this: MatcherContext, actual: unknown) {
   const { printReceived, matcherHint } = this.utils;
 

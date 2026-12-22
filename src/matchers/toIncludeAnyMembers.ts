@@ -1,16 +1,15 @@
 import type { MatcherContext, NonStringIterable } from 'src/utils';
 import { contains, toArray } from 'src/utils';
 
-export function toIncludeAnyMembers<E = unknown>(
-  this: MatcherContext,
-  actual: unknown,
-  expected: NonStringIterable<E>,
-) {
+/**
+ * Use `.toIncludeAnyMembers` when checking if an `Array` or non-string `Iterable` contains any of the members of a given set.
+ */
+export function toIncludeAnyMembers<E = unknown>(this: MatcherContext, actual: unknown, members: NonStringIterable<E>) {
   const { printReceived, printExpected, matcherHint } = this.utils;
 
   const equalityTesters = [...(this.customTesters ?? []), this.utils.iterableEquality];
   const actualArray = toArray(actual);
-  const expectedArray = actualArray && toArray(expected);
+  const expectedArray = actualArray && toArray(members);
 
   const pass =
     actualArray != null &&
@@ -24,13 +23,13 @@ export function toIncludeAnyMembers<E = unknown>(
         ? matcherHint('.not.toIncludeAnyMembers') +
           '\n\n' +
           'Expected list to not include any of the following members:\n' +
-          `  ${printExpected(expected)}\n` +
+          `  ${printExpected(members)}\n` +
           'Received:\n' +
           `  ${printReceived(actual)}`
         : matcherHint('.toIncludeAnyMembers') +
           '\n\n' +
           'Expected list to include any of the following members:\n' +
-          `  ${printExpected(expected)}\n` +
+          `  ${printExpected(members)}\n` +
           'Received:\n' +
           `  ${printReceived(actual)}`,
   };

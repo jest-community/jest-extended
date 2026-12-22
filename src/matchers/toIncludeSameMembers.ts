@@ -26,17 +26,20 @@ const findMemberDiff = (
   return { missing, extra };
 };
 
+/**
+ * Use `.toIncludeSameMembers` when checking if two `Array`s or non-string `Iterable`s contain equal values, in any order.
+ */
 export function toIncludeSameMembers<E = unknown>(
   this: MatcherContext,
   actual: unknown,
-  expected: NonStringIterable<E>,
+  members: NonStringIterable<E>,
 ) {
   const { printReceived, printExpected, matcherHint } = this.utils;
 
   const equalityTesters = [...(this.customTesters ?? []), this.utils.iterableEquality];
   const equals = (a: unknown, b: unknown) => this.equals(a, b, equalityTesters);
   const actualArray = toArray(actual);
-  const expectedArray = actualArray && toArray(expected);
+  const expectedArray = actualArray && toArray(members);
   const bothIterables = actualArray != null && expectedArray != null;
 
   let memberDiff: { missing: unknown[]; extra: unknown[] } | undefined;
@@ -54,7 +57,7 @@ export function toIncludeSameMembers<E = unknown>(
           matcherHint('.not.toIncludeSameMembers') +
           '\n\n' +
           'Expected list to not exactly match the members of:\n' +
-          `  ${printExpected(expected)}\n` +
+          `  ${printExpected(members)}\n` +
           'Received:\n' +
           `  ${printReceived(actual)}`
         );
@@ -65,7 +68,7 @@ export function toIncludeSameMembers<E = unknown>(
           matcherHint('.toIncludeSameMembers') +
           '\n\n' +
           'Expected list to have the following members and no more:\n' +
-          `  ${printExpected(expected)}\n` +
+          `  ${printExpected(members)}\n` +
           'Received:\n' +
           `  ${printReceived(actual)}`
         );

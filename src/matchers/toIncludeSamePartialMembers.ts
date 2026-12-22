@@ -1,17 +1,20 @@
 import type { MatcherContext, NonStringIterable } from 'src/utils';
 import { containsEntry, toArray } from '../utils';
 
+/**
+ * Use `.toIncludeSamePartialMembers` when checking if an `Array` or non-string `Iterable` contains exactly the same partial members as a given set, in any order.
+ */
 export function toIncludeSamePartialMembers<E = unknown>(
   this: MatcherContext,
   actual: unknown,
-  expected: NonStringIterable<E>,
+  members: NonStringIterable<E>,
 ) {
   const { printReceived, printExpected, matcherHint } = this.utils;
 
   const equalityTesters = [...(this.customTesters ?? []), this.utils.iterableEquality];
   const equals = (a: unknown, b: unknown) => this.equals(a, b, equalityTesters);
 
-  const pass = predicate(equals, actual, expected);
+  const pass = predicate(equals, actual, members);
 
   return {
     pass,
@@ -20,13 +23,13 @@ export function toIncludeSamePartialMembers<E = unknown>(
         ? matcherHint('.not.toIncludeSamePartialMembers') +
           '\n\n' +
           'Expected list to not exactly match the partial members of:\n' +
-          `  ${printExpected(expected)}\n` +
+          `  ${printExpected(members)}\n` +
           'Received:\n' +
           `  ${printReceived(actual)}`
         : matcherHint('.toIncludeSamePartialMembers') +
           '\n\n' +
           'Expected list to have the following partial members and no more:\n' +
-          `  ${printExpected(expected)}\n` +
+          `  ${printExpected(members)}\n` +
           'Received:\n' +
           `  ${printReceived(actual)}`,
   };
