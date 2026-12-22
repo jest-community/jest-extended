@@ -1,5 +1,6 @@
 {
   "extends": ["config:recommended", ":semanticCommitsDisabled"],
+  "addLabels": ["no-changeset"],
   "lockFileMaintenance": {
     "enabled": true,
     "automerge": true

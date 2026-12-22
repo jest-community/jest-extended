@@ -1,9 +1,12 @@
 import type { MatcherContext } from 'src/utils';
 
-export function toStartWith(this: MatcherContext, actual: unknown, expected: string) {
+/**
+ * Use `.toStartWith` when checking if a `String` starts with a given `String` prefix.
+ */
+export function toStartWith(this: MatcherContext, actual: unknown, prefix: string) {
   const { printReceived, printExpected, matcherHint } = this.utils;
 
-  const pass = typeof actual === 'string' && actual.startsWith(expected);
+  const pass = typeof actual === 'string' && actual.startsWith(prefix);
 
   return {
     pass,
@@ -12,13 +15,13 @@ export function toStartWith(this: MatcherContext, actual: unknown, expected: str
         ? matcherHint('.not.toStartWith') +
           '\n\n' +
           'Expected string to not start with:\n' +
-          `  ${printExpected(expected)}\n` +
+          `  ${printExpected(prefix)}\n` +
           'Received:\n' +
           `  ${printReceived(actual)}`
         : matcherHint('.toStartWith') +
           '\n\n' +
           'Expected string to start with:\n' +
-          `  ${printExpected(expected)}\n` +
+          `  ${printExpected(prefix)}\n` +
           'Received:\n' +
           `  ${printReceived(actual)}`,
   };

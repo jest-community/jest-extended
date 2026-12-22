@@ -6,7 +6,20 @@ exports[`.not.toSatisfyAll fails when any value satisfies predicate 1`] = `
 Expected array to not satisfy predicate for any value:
   <green>[Function isOdd]</color>
 Received:
-  <red>[2, 3, 6, 8]</color>"
+  <red>[2, 3, 6, 8]</color>
+Failed on:
+  <red>3</color>"
+`;
+
+exports[`.not.toSatisfyAll fails when multiple values satisfy predicate 1`] = `
+"<dim>expect(</intensity><red>received</color><dim>).not.toSatisfyAny(</intensity><green>expected</color><dim>)</intensity>
+
+Expected array to not satisfy predicate for any value:
+  <green>[Function isOdd]</color>
+Received:
+  <red>[2, 3, 5, 8]</color>
+Failed on:
+  <red>[3, 5]</color>"
 `;
 
 exports[`.toSatisfyAny fails when no value satisfies the predicate 1`] = `

@@ -1,10 +1,13 @@
 import type { MatcherContext } from 'src/utils';
+import { isObject } from 'src/utils';
 
+/**
+ * Use `.toBeEmptyObject` when checking if a value is an empty `Object`.
+ */
 export function toBeEmptyObject(this: MatcherContext, actual: unknown) {
   const { printReceived, matcherHint } = this.utils;
 
-  const pass =
-    typeof actual === 'object' && actual !== null && !Array.isArray(actual) && Object.keys(actual).length === 0;
+  const pass = isObject(actual) && Object.keys(actual).length === 0;
 
   return {
     pass,

@@ -1,5 +1,8 @@
 import type { MatcherContext } from 'src/utils';
 
+/**
+ * Use `.toBeNegative` when checking if a value is a negative `Number` or `BigInt`.
+ */
 export function toBeNegative(this: MatcherContext, actual: unknown) {
   const { printReceived, matcherHint } = this.utils;
 

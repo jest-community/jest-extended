@@ -1,4 +1,4 @@
-import { contains, containsEntry, determinePropertyMessage, isJestMockOrSpy } from 'src/utils';
+import { contains, containsEntry, determinePropertyMessage, isJestMockOrSpy, isObject, toArray } from 'src/utils';
 
 let equals;
 
@@ -100,6 +100,74 @@ describe('Utils', () => {
       const obj = Object.create(null);
       obj.foo = 'bar';
       expect(containsEntry(equals, obj, ['foo', 'bar'])).toBe(true);
+    });
+  });
+
+  describe('.toArray', () => {
+    test('returns the same reference when given an array', () => {
+      const array = [1, 2, 3];
+      expect(toArray(array)).toBe(array);
+    });
+
+    test('converts non-string iterables to arrays', () => {
+      expect(toArray(new Set([1, 2, 3]))).toEqual([1, 2, 3]);
+      expect(
+        toArray(
+          new Map([
+            ['a', 1],
+            ['b', 2],
+          ]),
+        ),
+      ).toEqual([
+        ['a', 1],
+        ['b', 2],
+      ]);
+      expect(toArray(new Int32Array([1, 2, 3]))).toEqual([1, 2, 3]);
+      function* gen() {
+        yield 1;
+        yield 2;
+      }
+      expect(toArray(gen())).toEqual([1, 2]);
+    });
+
+    test('returns undefined for strings', () => {
+      expect(toArray('')).toBeUndefined();
+      expect(toArray('abc')).toBeUndefined();
+      expect(toArray(new String('abc'))).toBeUndefined();
+    });
+
+    test('returns undefined for non-iterables', () => {
+      expect(toArray(null)).toBeUndefined();
+      expect(toArray(undefined)).toBeUndefined();
+      expect(toArray(true)).toBeUndefined();
+      expect(toArray(123)).toBeUndefined();
+      expect(toArray({})).toBeUndefined();
+    });
+  });
+
+  describe('.isObject', () => {
+    class Custom {}
+
+    test.each([{}, { a: 1 }, Object.create(null), new Custom()])('returns true for plain or class object: %p', val => {
+      expect(isObject(val)).toBe(true);
+    });
+
+    test.each([
+      null,
+      undefined,
+      false,
+      0,
+      'str',
+      Symbol('s'),
+      () => {},
+      [],
+      new Date(),
+      /foo/,
+      new Map([['a', 1]]),
+      new Set([1]),
+      new Error('err'),
+    ])('returns false for non-object or built-in type: %p', val => {
+      expect(isObject(val)).toBe(false);
     });
   });
 });

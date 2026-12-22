@@ -1,5 +1,8 @@
 import type { MatcherContext } from 'src/utils';
 
+/**
+ * Use `.toBeSealed` when checking if an object is sealed.
+ */
 export function toBeSealed(this: MatcherContext, actual: unknown) {
   const { matcherHint } = this.utils;
 

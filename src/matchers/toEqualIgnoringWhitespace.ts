@@ -17,6 +17,9 @@ const getDiff = (received: string, expected: string) => {
   return diff;
 };
 
+/**
+ * Use `.toEqualIgnoringWhitespace` when checking if a `String` is equal (===) to given `String` ignoring white-space.
+ */
 export function toEqualIgnoringWhitespace(this: MatcherContext, actual: unknown, expected: string) {
   const { matcherHint, EXPECTED_COLOR } = this.utils;
 

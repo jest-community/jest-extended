@@ -1,3 +1,6 @@
+/**
+ * Failing assertion.
+ */
 export function fail(_: unknown, message: string) {
   return {
     pass: false,

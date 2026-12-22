@@ -1,5 +1,8 @@
 import type { MatcherContext } from 'src/utils';
 
+/**
+ * Use `.toBeFalse` when checking a value is equal (===) to `false`.
+ */
 export function toBeFalse(this: MatcherContext, actual: unknown) {
   const { printReceived, matcherHint, printExpected } = this.utils;
 

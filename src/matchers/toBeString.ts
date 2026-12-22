@@ -1,5 +1,8 @@
 import type { MatcherContext } from 'src/utils';
 
+/**
+ * Use `.toBeString` when checking if a value is a `String`.
+ */
 export function toBeString(this: MatcherContext, expected: unknown) {
   const { printReceived, printExpected, matcherHint } = this.utils;
 

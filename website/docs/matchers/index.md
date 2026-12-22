@@ -33,7 +33,6 @@ sidebar_position: 1
 
 ## [Date](/docs/matchers/date)
 
-- [.toBeDate()](/docs/matchers/date/#tobedate)
 - [.toBeValidDate()](/docs/matchers/date/#tobevaliddate)
 - [.toBeAfter(date)](/docs/matchers/date/#tobeafterdate)
 - [.toBeBefore(date)](/docs/matchers/date/#tobebeforedate)
@@ -47,6 +46,7 @@ sidebar_position: 1
 - [.toChange()](/docs/matchers/function/#tochange)
 - [.toChangeBy()](/docs/matchers/function/#tochangeby)
 - [.toChangeTo()](/docs/matchers/function/#tochangeto)
+- [.toThrowSatisfying(predicate)](/docs/matchers/function/#tothrowsatisfyingpredicate)
 - [.toThrowWithMessage()](/docs/matchers/function/#tothrowwithmessagetype-message)
 
 ## [Mock](/docs/matchers/mock)
@@ -55,11 +55,12 @@ sidebar_position: 1
 - [.toHaveBeenCalledAfter()](/docs/matchers/mock/#tohavebeencalledafter)
 - [.toHaveBeenCalledOnce()](/docs/matchers/mock/#tohavebeencalledonce)
 - [.toHaveBeenCalledExactlyOnceWith()](/docs/matchers/mock/#tohavebeencalledexactlyoncewith)
+- [.toHaveBeenCalledTimesWith(times, ...args)](/docs/matchers/mock/#tohavebeencalledtimeswithtimes-args)
+- [.toHaveThrown(expected?)](/docs/matchers/mock/#tohavethrownexpected)
 
 ## [Number](/docs/matchers/number)
 
 - [.toBeNumber()](/docs/matchers/number/#tobenumber)
-- [.toBeNaN()](/docs/matchers/number/#tobenan)
 - [.toBeFinite()](/docs/matchers/number/#tobefinite)
 - [.toBePositive()](/docs/matchers/number/#tobepositive)
 - [.toBeNegative()](/docs/matchers/number/#tobenegative)
@@ -95,13 +96,12 @@ sidebar_position: 1
 
 ## [String](/docs/matchers/string)
 
+- [expect.jsonMatching(expected)](/docs/matchers/string/#expectjsonmatchingexpected)
 - [.toBeString()](/docs/matchers/string/#tobestring)
-- [.toBeHexadecimal(string)](/docs/matchers/string/#tobehexadecimalstring)
 - [.toBeDateString(string)](/docs/matchers/string/#tobedatestringstring)
 - [.toEqualCaseInsensitive(string)](/docs/matchers/string/#toequalcaseinsensitivestring)
 - [.toStartWith(prefix)](/docs/matchers/string/#tostartwithprefix)
 - [.toEndWith(suffix)](/docs/matchers/string/#toendwithsuffix)
-- [.toInclude(substring)](/docs/matchers/string/#toincludesubstring)
 - [.toIncludeRepeated(substring, times)](/docs/matchers/string/#toincluderepeatedsubstring-times)
 - [.toIncludeMultiple([substring])](/docs/matchers/string/#toincludemultiplesubstring)
 - [.toEqualIgnoringWhitespace(string)](/docs/matchers/string/#toequalignoringwhitespacestring)

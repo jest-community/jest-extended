@@ -1,13 +1,13 @@
 import type { MatcherContext } from 'src/utils';
+import { isObject } from 'src/utils';
 
-export function toContainKeys<E = unknown>(
-  this: MatcherContext,
-  actual: unknown,
-  expected: readonly (keyof E | string)[],
-) {
+/**
+ * Use `.toContainKeys` when checking if an object has all of the provided keys.
+ */
+export function toContainKeys<E = unknown>(this: MatcherContext, actual: unknown, keys: readonly (keyof E | string)[]) {
   const { printReceived, printExpected, matcherHint } = this.utils;
 
-  const pass = expected.every(key => actual != null && Object.hasOwn(actual as object, key));
+  const pass = isObject(actual) && keys.every(key => Object.hasOwn(actual, key));
 
   return {
     pass,
@@ -16,13 +16,13 @@ export function toContainKeys<E = unknown>(
         ? matcherHint('.not.toContainKeys') +
           '\n\n' +
           'Expected object to not contain all keys:\n' +
-          `  ${printExpected(expected)}\n` +
+          `  ${printExpected(keys)}\n` +
           'Received:\n' +
           `  ${printReceived(actual)}`
         : matcherHint('.toContainKeys') +
           '\n\n' +
           'Expected object to contain all keys:\n' +
-          `  ${printExpected(expected)}\n` +
+          `  ${printExpected(keys)}\n` +
           'Received:\n' +
           `  ${printReceived(actual)}`,
   };

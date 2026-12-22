@@ -1,5 +1,8 @@
 import type { MatcherContext } from 'src/utils';
 
+/**
+ * Use `.toBeBoolean` when checking if a value is a `Boolean`.
+ */
 export function toBeBoolean(this: MatcherContext, actual: unknown) {
   const { matcherHint, printReceived } = this.utils;
 

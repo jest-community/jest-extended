@@ -1,9 +1,13 @@
 import type { MatcherContext } from 'src/utils';
+import { isObject } from 'src/utils';
 
+/**
+ * Use `.toBeObject` when checking if a value is an `Object`.
+ */
 export function toBeObject(this: MatcherContext, actual: unknown) {
   const { printReceived, matcherHint } = this.utils;
 
-  const pass = typeof actual === 'object' && actual !== null && !Array.isArray(actual);
+  const pass = isObject(actual);
 
   return {
     pass,

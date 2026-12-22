@@ -1,50 +1,105 @@
-import type { MatcherContext } from 'src/utils';
+import { printDiffOrStringify } from 'jest-matcher-utils';
+import type { MatcherContext, NonStringIterable } from 'src/utils';
+import { toArray } from 'src/utils';
 
-export function toIncludeSameMembers<E = unknown>(this: MatcherContext, actual: unknown, expected: readonly E[]) {
+const findMemberDiff = (
+  equals: (a: unknown, b: unknown) => boolean,
+  actual: readonly unknown[],
+  expected: readonly unknown[],
+  stopOnFirstMissing = false,
+) => {
+  const extra = [...actual];
+  const missing: unknown[] = [];
+
+  for (const expectedItem of expected) {
+    const index = extra.findIndex(actualItem => equals(expectedItem, actualItem));
+    if (index === -1) {
+      missing.push(expectedItem);
+      if (stopOnFirstMissing) {
+        break;
+      }
+    } else {
+      extra.splice(index, 1);
+    }
+  }
+
+  return { missing, extra };
+};
+
+/**
+ * Use `.toIncludeSameMembers` when checking if two `Array`s or non-string `Iterable`s contain equal values, in any order.
+ */
+export function toIncludeSameMembers<E = unknown>(
+  this: MatcherContext,
+  actual: unknown,
+  members: NonStringIterable<E>,
+) {
   const { printReceived, printExpected, matcherHint } = this.utils;
 
   const equalityTesters = [...(this.customTesters ?? []), this.utils.iterableEquality];
+  const equals = (a: unknown, b: unknown) => this.equals(a, b, equalityTesters);
+  const actualArray = toArray(actual);
+  const expectedArray = actualArray && toArray(members);
+  const bothIterables = actualArray != null && expectedArray != null;
 
-  const pass =
-    Array.isArray(actual) &&
-    Array.isArray(expected) &&
-    predicate((a, b) => this.equals(a, b, equalityTesters), actual, expected);
+  let memberDiff: { missing: unknown[]; extra: unknown[] } | undefined;
+  let pass = false;
+  if (bothIterables && actualArray.length === expectedArray.length) {
+    memberDiff = findMemberDiff(equals, actualArray, expectedArray, Boolean(this.isNot));
+    pass = memberDiff.missing.length === 0;
+  }
 
   return {
     pass,
-    message: () =>
-      pass
-        ? matcherHint('.not.toIncludeSameMembers') +
+    message: () => {
+      if (pass) {
+        return (
+          matcherHint('.not.toIncludeSameMembers') +
           '\n\n' +
           'Expected list to not exactly match the members of:\n' +
-          `  ${printExpected(expected)}\n` +
+          `  ${printExpected(members)}\n` +
           'Received:\n' +
           `  ${printReceived(actual)}`
-        : matcherHint('.toIncludeSameMembers') +
+        );
+      }
+
+      if (!bothIterables) {
+        return (
+          matcherHint('.toIncludeSameMembers') +
           '\n\n' +
           'Expected list to have the following members and no more:\n' +
-          `  ${printExpected(expected)}\n` +
+          `  ${printExpected(members)}\n` +
           'Received:\n' +
-          `  ${printReceived(actual)}`,
+          `  ${printReceived(actual)}`
+        );
+      }
+
+      const { missing, extra } = memberDiff ?? findMemberDiff(equals, actualArray, expectedArray);
+
+      if (missing.length === 0) {
+        return (
+          matcherHint('.toIncludeSameMembers') +
+          '\n\n' +
+          'Expected list to have the same members.\n\n' +
+          `Extra:\n  ${printReceived(extra)}`
+        );
+      }
+
+      if (extra.length === 0) {
+        return (
+          matcherHint('.toIncludeSameMembers') +
+          '\n\n' +
+          'Expected list to have the same members.\n\n' +
+          `Missing:\n  ${printExpected(missing)}`
+        );
+      }
+
+      return (
+        matcherHint('.toIncludeSameMembers') +
+        '\n\n' +
+        'Expected list to have the same members.\n\n' +
+        printDiffOrStringify(missing, extra, 'Missing', 'Extra', Boolean(this.expand))
+      );
+    },
   };
 }
-
-const predicate = (equals: (a: unknown, b: unknown) => boolean, actual: any, expected: any) => {
-  if (!Array.isArray(actual) || !Array.isArray(expected) || actual.length !== expected.length) {
-    return false;
-  }
-
-  const remaining = expected.reduce((remaining, secondValue) => {
-    if (remaining === null) return remaining;
-
-    const index = remaining.findIndex((firstValue: any) => equals(secondValue, firstValue));
-
-    if (index === -1) {
-      return null;
-    }
-
-    return remaining.slice(0, index).concat(remaining.slice(index + 1));
-  }, actual);
-
-  return !!remaining && remaining.length === 0;
-};

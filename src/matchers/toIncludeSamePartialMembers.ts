@@ -1,12 +1,20 @@
-import type { MatcherContext } from 'src/utils';
-import { containsEntry } from '../utils';
+import type { MatcherContext, NonStringIterable } from 'src/utils';
+import { containsEntry, toArray } from '../utils';
 
-export function toIncludeSamePartialMembers<E = unknown>(this: MatcherContext, actual: unknown, expected: E) {
+/**
+ * Use `.toIncludeSamePartialMembers` when checking if an `Array` or non-string `Iterable` contains exactly the same partial members as a given set, in any order.
+ */
+export function toIncludeSamePartialMembers<E = unknown>(
+  this: MatcherContext,
+  actual: unknown,
+  members: NonStringIterable<E>,
+) {
   const { printReceived, printExpected, matcherHint } = this.utils;
 
   const equalityTesters = [...(this.customTesters ?? []), this.utils.iterableEquality];
+  const equals = (a: unknown, b: unknown) => this.equals(a, b, equalityTesters);
 
-  const pass = predicate((a, b) => this.equals(a, b, equalityTesters), actual, expected);
+  const pass = predicate(equals, actual, members);
 
   return {
     pass,
@@ -15,38 +23,45 @@ export function toIncludeSamePartialMembers<E = unknown>(this: MatcherContext, a
         ? matcherHint('.not.toIncludeSamePartialMembers') +
           '\n\n' +
           'Expected list to not exactly match the partial members of:\n' +
-          `  ${printExpected(expected)}\n` +
+          `  ${printExpected(members)}\n` +
           'Received:\n' +
           `  ${printReceived(actual)}`
         : matcherHint('.toIncludeSamePartialMembers') +
           '\n\n' +
           'Expected list to have the following partial members and no more:\n' +
-          `  ${printExpected(expected)}\n` +
+          `  ${printExpected(members)}\n` +
           'Received:\n' +
           `  ${printReceived(actual)}`,
   };
 }
 
-const predicate = (equals: (a: unknown, b: unknown) => boolean, actual: unknown, expected: any) => {
-  if (!Array.isArray(actual) || !Array.isArray(expected) || actual.length !== expected.length) {
+const predicate = (equals: (a: unknown, b: unknown) => boolean, actual: unknown, expected: unknown) => {
+  const actualArray = toArray(actual);
+  const expectedArray = actualArray && toArray(expected);
+
+  if (actualArray == null || expectedArray == null || actualArray.length !== expectedArray.length) {
     return false;
   }
 
-  const remaining = expected.reduce((remaining, expectedPartial) => {
-    if (remaining === null) {
-      return remaining;
+  const used = new Uint8Array(actualArray.length);
+
+  for (const expectedPartial of expectedArray) {
+    const entries = Object.entries(expectedPartial as object);
+    let matchedIndex = -1;
+
+    for (let i = 0; i < actualArray.length; i++) {
+      if (!used[i] && entries.every(entry => containsEntry(equals, actualArray[i], entry))) {
+        matchedIndex = i;
+        break;
+      }
     }
 
-    const index = remaining.findIndex((actualValue: any) =>
-      Object.entries(expectedPartial).every(entry => containsEntry(equals, actualValue, entry)),
-    );
-
-    if (index === -1) {
-      return null;
+    if (matchedIndex === -1) {
+      return false;
     }
 
-    return remaining.slice(0, index).concat(remaining.slice(index + 1));
-  }, actual);
+    used[matchedIndex] = 1;
+  }
 
-  return !!remaining && remaining.length === 0;
+  return true;
 };

@@ -1,3 +1,6 @@
+/**
+ * Passing assertion.
+ */
 export function pass(_: unknown, message: string) {
   return {
     pass: true,

@@ -22,19 +22,54 @@ export interface MatcherContext {
   utils: MatcherUtils;
 }
 
-export const contains = (equals: (a: unknown, b: unknown) => boolean, list: any, value: any) => {
-  return list.findIndex((item: any) => equals(item, value)) > -1;
+export type NonStringIterable<E = unknown> = Iterable<E> & object;
+
+export const toArray = (value: unknown): readonly unknown[] | undefined => {
+  if (Array.isArray(value)) {
+    return value;
+  }
+  if (
+    value != null &&
+    typeof value !== 'string' &&
+    !(value instanceof String) &&
+    typeof (value as Iterable<unknown>)[Symbol.iterator] === 'function'
+  ) {
+    return Array.from(value as Iterable<unknown>);
+  }
+  return undefined;
+};
+
+export const contains = (equals: (a: unknown, b: unknown) => boolean, list: readonly unknown[], value: unknown) => {
+  return list.findIndex(item => equals(item, value)) > -1;
 };
 
 export const determinePropertyMessage = (actual: any, property: any, message = 'Not Accessible') => {
   return actual != null && Object.hasOwn(actual, property) ? actual[property] : message;
 };
 
+export interface AsymmetricMatcher {
+  asymmetricMatch: (other: unknown) => boolean;
+}
+
+export const isAsymmetricMatcher = (value: unknown): value is AsymmetricMatcher => {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    typeof (value as { asymmetricMatch?: unknown }).asymmetricMatch === 'function'
+  );
+};
+
+export interface JestMockResult {
+  type: 'return' | 'throw' | 'incomplete';
+  value: unknown;
+}
+
 export interface JestMockOrSpy {
   _isMockFunction?: boolean;
   mock: {
     calls: unknown[][];
     invocationCallOrder: number[];
+    results: JestMockResult[];
   };
 }
 
@@ -45,6 +80,9 @@ export const isJestMockOrSpy = (value: unknown): value is JestMockOrSpy => {
     typeof (value as { mock?: unknown }).mock === 'object'
   );
 };
+
+export const isObject = (value: unknown): value is Record<PropertyKey, unknown> =>
+  Object.prototype.toString.call(value) === '[object Object]';
 
 export const containsEntry = (
   equals: (a: unknown, b: unknown) => boolean,

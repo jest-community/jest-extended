@@ -10,13 +10,16 @@
     "types/matchers.d.ts",
     "all.js",
     "all.d.ts",
+    "jest-globals.js",
+    "jest-globals.d.ts",
     "vitest.js",
     "vitest.d.ts",
     "vitest.d.mts"
   ],
   "scripts": {
     "clean": "node clean.js",
-    "build": "yarn clean && tsc && tsc-alias",
+    "generate:types": "node scripts/generate-types.cjs",
+    "build": "yarn clean && yarn generate:types && tsc && tsc-alias",
     "lint": "eslint .",
     "lint:fix": "yarn lint --fix",
     "prepare": "husky",
@@ -27,6 +30,7 @@
     "test:updateSnapshot": "yarn test --updateSnapshot",
     "test:coverage": "yarn test --coverage",
     "test:watch": "yarn test --watch",
+    "test:types": "node scripts/check-typetests-coverage.cjs && tstyche",
     "test:vitest": "node examples/vitest/run.cjs",
     "typecheck": "tsc --noEmit",
     "dev:docs": "cd website && yarn start"
@@ -68,10 +72,11 @@
     "jest": "^30.0.0",
     "jest-serializer-ansi-escapes": "^5.0.0",
     "jest-watch-typeahead": "^3.0.0",
-    "lint-staged": "~17.6.0",
+    "lint-staged": "~17.7.0",
     "prettier": "^3.0.0",
     "ts-jest": "^29.0.0",
     "tsc-alias": "^1.8.0",
+    "tstyche": "^8.0.0",
     "typescript": "npm:@typescript/typescript6@^6.0.2"
   },
   "dependencies": {

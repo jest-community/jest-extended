@@ -1,9 +1,12 @@
 import type { MatcherContext } from 'src/utils';
 
-export function toBeAfterOrEqualTo(this: MatcherContext, actual: unknown, expected: Date) {
-  const { printReceived, matcherHint } = this.utils;
+/**
+ * Use `.toBeAfterOrEqualTo` when checking if a date equals or occurs after the expected date.
+ */
+export function toBeAfterOrEqualTo(this: MatcherContext, actual: unknown, date: Date) {
+  const { printExpected, printReceived, matcherHint } = this.utils;
 
-  const pass = actual instanceof Date && actual >= expected;
+  const pass = actual instanceof Date && actual >= date;
 
   return {
     pass,
@@ -11,11 +14,11 @@ export function toBeAfterOrEqualTo(this: MatcherContext, actual: unknown, expect
       pass
         ? matcherHint('.not.toBeAfterOrEqualTo', 'received', '') +
           '\n\n' +
-          `Expected date to be after or equal to ${printReceived(expected)} but received:\n` +
+          `Expected date to be after or equal to ${printExpected(date)} but received:\n` +
           `  ${printReceived(actual)}`
         : matcherHint('.toBeAfterOrEqualTo', 'received', '') +
           '\n\n' +
-          `Expected date to be after or equal to ${printReceived(expected)} but received:\n` +
+          `Expected date to be after or equal to ${printExpected(date)} but received:\n` +
           `  ${printReceived(actual)}`,
   };
 }

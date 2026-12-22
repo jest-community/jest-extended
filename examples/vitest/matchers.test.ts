@@ -36,6 +36,13 @@ test('asymmetric and negated asymmetric assertions', () => {
   expect({ message: 'hello world' }).toEqual({ message: expect.not.toStartWith('goodbye') });
 });
 
+test('matches JSON strings in mock calls', () => {
+  const send = vi.fn();
+  send({ body: '{"name":"Ada","id":42}' });
+  expect(send).toHaveBeenCalledWith({ body: expect.jsonMatching({ id: expect.any(Number), name: 'Ada' }) });
+  expect('invalid JSON').toEqual(expect.not.jsonMatching(null));
+});
+
 test('array, number, object, and passing assertions', () => {
   expect([1, 2, 3]).toBeArrayOfSize(3);
   expect(4).toBeEven();
@@ -47,6 +54,9 @@ test('array, number, object, and passing assertions', () => {
 test('generic assertions preserve their argument types', () => {
   expect({ message: 'hello' }).toContainEntry<{ message: string }>(['message', 'hello']);
   expect([1, 2]).toSatisfyAll<number>(value => value > 0);
+  expect([1, 2]).toSatisfyAll(expect.any(Number));
+  expect([{}, { a: 1 }]).toSatisfyAll(expect.toBeObject());
+  expect(['a', 2]).toSatisfyAny(expect.any(Number));
   let message = 'before';
   expect(() => {
     message = 'after';
@@ -59,7 +69,7 @@ test('generic implementation functions retain their type parameters', () => {
     .toEqualTypeOf<readonly ['message', string]>();
   expectTypeOf(matchers.toSatisfyAll<number>)
     .parameter(1)
-    .toEqualTypeOf<(value: number) => boolean>();
+    .toEqualTypeOf<((x: number) => boolean) | { asymmetricMatch: (other: unknown) => boolean }>();
 });
 
 test('implementation functions can be reused in custom matchers', () => {
@@ -87,6 +97,32 @@ test('exactly-once mock assertions show a diff for mismatched arguments', () => 
   );
 });
 
+test('mock thrown assertions work with Vitest mocks', () => {
+  const mock = vi.fn(() => {
+    throw new TypeError('boom');
+  });
+  expect(mock).not.toHaveThrown();
+  try {
+    mock();
+  } catch {
+    // Expected throw
+  }
+  expect(mock).toHaveThrown();
+  expect(mock).toHaveThrown(TypeError);
+  expect(mock).toHaveThrown('boom');
+  expect(mock).not.toHaveThrown(RangeError);
+});
+
+test('called-times-with mock assertions count matching calls', () => {
+  const mock = vi.fn();
+  mock('hello', 'world');
+  mock('hello', 'there');
+  mock('hello', 'world');
+
+  expect(mock).toHaveBeenCalledTimesWith(2, 'hello', 'world');
+  expect(mock).not.toHaveBeenCalledTimesWith(1, 'hello', 'world');
+});
+
 test('native membership retains Set support', () => {
   expect('hello').toBeOneOf(new Set(['hello', 'world']));
   expect({ message: 'hello' }).toEqual({ message: expect.toBeOneOf(new Set(['hello', 'world'])) });
@@ -107,4 +143,30 @@ test('native call-order matchers accept Vitest mocks', () => {
 
 test('native failure helper is preserved', () => {
   expect(() => expect.fail('native failure')).toThrow('native failure');
+});
+
+test('toThrowSatisfying checks thrown errors and promise rejections', async () => {
+  class StatusError extends Error {
+    statusCode: number;
+    constructor(message: string, statusCode: number) {
+      super(message);
+      this.statusCode = statusCode;
+    }
+  }
+
+  expect(() => {
+    throw new StatusError('boom', 500);
+  }).toThrowSatisfying<StatusError>(err => err instanceof StatusError && err.statusCode === 500);
+
+  expect(() => {
+    throw new StatusError('boom', 500);
+  }).toThrowSatisfying(expect.objectContaining({ statusCode: 500 }));
+
+  expect(() => {
+    throw new StatusError('boom', 404);
+  }).not.toThrowSatisfying<StatusError>(err => err.statusCode === 500);
+
+  await expect(Promise.reject(new StatusError('boom', 503))).rejects.toThrowSatisfying<StatusError>(
+    err => err.statusCode === 503,
+  );
 });

@@ -17,6 +17,21 @@ describe('.toIncludeSamePartialMembers', () => {
     ]);
   });
 
+  test('passes for non-string iterables', () => {
+    expect(new Set([{ hello: 'world' }, { foo: 'bar', baz: 'qux' }])).toIncludeSamePartialMembers([
+      { foo: 'bar' },
+      { hello: 'world' },
+    ]);
+    expect([{ hello: 'world' }, { foo: 'bar', baz: 'qux' }]).toIncludeSamePartialMembers(
+      new Set([{ foo: 'bar' }, { hello: 'world' }]),
+    );
+    function* gen() {
+      yield { hello: 'world' };
+      yield { foo: 'bar', baz: 'qux' };
+    }
+    expect(gen()).toIncludeSamePartialMembers([{ foo: 'bar' }, { hello: 'world' }]);
+  });
+
   test('fails when array values do not contain any of the members of the set', () => {
     expect(() =>
       expect([{ hello: 'world' }, { foo: 'bar', baz: 'qux' }]).toIncludeSamePartialMembers([{ foo: 'qux' }]),
@@ -41,6 +56,12 @@ describe('.toIncludeSamePartialMembers', () => {
       // @ts-expect-error this is intentional for the test
       expect([{ hello: 'world' }, { foo: 'bar', baz: 'qux' }]).toIncludeSamePartialMembers(1),
     ).toThrowErrorMatchingSnapshot();
+  });
+
+  test('does not match strings as iterables', () => {
+    expect('a').not.toIncludeSamePartialMembers([{}]);
+    // @ts-expect-error this is intentional for the test
+    expect([{ a: 1 }]).not.toIncludeSamePartialMembers('a');
   });
 });
 

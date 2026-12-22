@@ -1,0 +1,108 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`.not.toHaveThrown fails when mock threw a matching error 1`] = `
+"<dim>expect(</intensity><red>received</color><dim>).not.toHaveThrown(</intensity><green>expected</color><dim>)</intensity>
+
+Expected mock function not to have thrown:
+  <green>[Function TypeError]</color>
+Received thrown values:
+  <red>[TypeError: bad input]</color>"
+`;
+
+exports[`.not.toHaveThrown fails when mock threw multiple times 1`] = `
+"<dim>expect(</intensity><red>received</color><dim>).not.toHaveThrown()</intensity>
+
+Expected mock function not to have thrown, but it threw:
+  <red>[Error: first]</color>
+  <red>[TypeError: second]</color>"
+`;
+
+exports[`.not.toHaveThrown fails when mock threw once 1`] = `
+"<dim>expect(</intensity><red>received</color><dim>).not.toHaveThrown()</intensity>
+
+Expected mock function not to have thrown, but it threw:
+  <red>[Error: boom]</color>"
+`;
+
+exports[`.toHaveThrown fails when given value is not a jest spy or mock 1`] = `
+"<dim>expect(</intensity><red>received</color><dim>).toHaveThrown()</intensity>
+
+Matcher error: <red>"received"</color> must be a mock or spy function
+
+Received has type:  function
+Received has value: <red>[Function fn]</color>"
+`;
+
+exports[`.toHaveThrown fails when given value is not a jest spy or mock 2`] = `
+"<dim>expect(</intensity><red>received</color><dim>).toHaveThrown(</intensity><green>expected</color><dim>)</intensity>
+
+Matcher error: <red>"received"</color> must be a mock or spy function
+
+Received has type:  function
+Received has value: <red>[Function fn]</color>"
+`;
+
+exports[`.toHaveThrown fails when mock did not throw with expected argument 1`] = `
+"<dim>expect(</intensity><red>received</color><dim>).toHaveThrown(</intensity><green>expected</color><dim>)</intensity>
+
+Expected mock function to have thrown:
+  <green>[Function TypeError]</color>
+But it did not throw."
+`;
+
+exports[`.toHaveThrown fails when mock returned without throwing 1`] = `
+"<dim>expect(</intensity><red>received</color><dim>).toHaveThrown()</intensity>
+
+Expected mock function to have thrown, but it did not throw."
+`;
+
+exports[`.toHaveThrown fails when mock threw a non-matching error 1`] = `
+"<dim>expect(</intensity><red>received</color><dim>).toHaveThrown(</intensity><green>expected</color><dim>)</intensity>
+
+Expected mock function to have thrown:
+  <green>[Function TypeError]</color>
+Received thrown values:
+  <red>[Error: wrong message]</color>"
+`;
+
+exports[`.toHaveThrown fails when mock threw a non-matching error 2`] = `
+"<dim>expect(</intensity><red>received</color><dim>).toHaveThrown(</intensity><green>expected</color><dim>)</intensity>
+
+Expected mock function to have thrown:
+  <green>"expected message"</color>
+Received thrown values:
+  <red>[Error: wrong message]</color>"
+`;
+
+exports[`.toHaveThrown fails when mock threw a non-matching error 3`] = `
+"<dim>expect(</intensity><red>received</color><dim>).toHaveThrown(</intensity><green>expected</color><dim>)</intensity>
+
+Expected mock function to have thrown:
+  <green>/expected/</color>
+Received thrown values:
+  <red>[Error: wrong message]</color>"
+`;
+
+exports[`.toHaveThrown fails when mock threw a non-matching error 4`] = `
+"<dim>expect(</intensity><red>received</color><dim>).toHaveThrown(</intensity><green>expected</color><dim>)</intensity>
+
+Expected mock function to have thrown:
+  <green>[TypeError: wrong message]</color>
+Received thrown values:
+  <red>[Error: wrong message]</color>"
+`;
+
+exports[`.toHaveThrown fails when mock threw a non-matching error 5`] = `
+"<dim>expect(</intensity><red>received</color><dim>).toHaveThrown(</intensity><green>expected</color><dim>)</intensity>
+
+Expected mock function to have thrown:
+  <green>[Error: wrong message]</color>
+Received thrown values:
+  <red>[Error: wrong message]</color>"
+`;
+
+exports[`.toHaveThrown fails when mock was never called 1`] = `
+"<dim>expect(</intensity><red>received</color><dim>).toHaveThrown()</intensity>
+
+Expected mock function to have thrown, but it did not throw."
+`;

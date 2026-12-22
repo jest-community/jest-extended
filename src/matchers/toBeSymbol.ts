@@ -1,5 +1,8 @@
 import type { MatcherContext } from 'src/utils';
 
+/**
+ * Use `.toBeSymbol` when checking if a value is a `Symbol`.
+ */
 export function toBeSymbol(this: MatcherContext, actual: unknown) {
   const { printReceived, matcherHint } = this.utils;
 

@@ -1,5 +1,8 @@
 import type { MatcherContext } from 'src/utils';
 
+/**
+ * Use `.toBeEven` when checking if a value is an even `Number` or `BigInt`.
+ */
 export function toBeEven(this: MatcherContext, actual: unknown) {
   const { printReceived, matcherHint } = this.utils;
 

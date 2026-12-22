@@ -1,5 +1,8 @@
 import type { MatcherContext } from 'src/utils';
 
+/**
+ * Use `.toBeNil` when checking a value is `null` or `undefined`.
+ */
 export function toBeNil(this: MatcherContext, actual: unknown) {
   const { printReceived, matcherHint } = this.utils;
 

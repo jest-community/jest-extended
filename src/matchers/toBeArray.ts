@@ -1,5 +1,8 @@
 import type { MatcherContext } from 'src/utils';
 
+/**
+ * Use `.toBeArray` when checking if a value is an `Array`.
+ */
 export function toBeArray(this: MatcherContext, expected: unknown) {
   const { matcherHint, printReceived } = this.utils;
 

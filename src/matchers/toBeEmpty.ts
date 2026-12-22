@@ -1,5 +1,8 @@
 import type { MatcherContext } from 'src/utils';
 
+/**
+ * Use `.toBeEmpty` when checking if a String '', Array [], Object {} or Iterable (i.e. Map, Set) is empty.
+ */
 export function toBeEmpty(this: MatcherContext, actual: unknown) {
   const { printReceived, matcherHint } = this.utils;
 

@@ -12,6 +12,30 @@ describe('.toIncludeAllMembers', () => {
     expect([{ foo: 'bar' }, { baz: 'qux' }]).toIncludeAllMembers([{ foo: 'bar' }]);
   });
 
+  test('passes when non-string iterables match the members of the set', () => {
+    expect(new Set(array1)).toIncludeAllMembers([2, 1, 3]);
+    expect(new Set(array1)).toIncludeAllMembers(new Set([2, 1]));
+    expect(array1).toIncludeAllMembers(new Set([2, 1]));
+    expect(
+      new Map([
+        ['a', 1],
+        ['b', 2],
+      ]),
+    ).toIncludeAllMembers([['a', 1]]);
+    expect(
+      new Map([
+        ['a', 1],
+        ['b', 2],
+      ]),
+    ).toIncludeAllMembers(new Map([['b', 2]]));
+    function* gen() {
+      yield 1;
+      yield 2;
+      yield 3;
+    }
+    expect(gen()).toIncludeAllMembers([2, 1]);
+  });
+
   test('fails when array values do not contain any of the members of the set', () => {
     expect(() => expect([4, 5, 6]).toIncludeAllMembers([1, 2, 3])).toThrowErrorMatchingSnapshot();
   });
@@ -21,7 +45,14 @@ describe('.toIncludeAllMembers', () => {
   });
 
   test('fails when expected object is not an array', () => {
+    // @ts-expect-error this is intentional for the test
     expect(() => expect(array1).toIncludeAllMembers(2)).toThrowErrorMatchingSnapshot();
+  });
+
+  test('fails for strings', () => {
+    expect('abc').not.toIncludeAllMembers(['a', 'b']);
+    // @ts-expect-error this is intentional for the test
+    expect(['a', 'b']).not.toIncludeAllMembers('ab');
   });
 });
 

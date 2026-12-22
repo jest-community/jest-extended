@@ -1,5 +1,8 @@
 import type { MatcherContext } from 'src/utils';
 
+/**
+ * Use `.toResolve` when checking if a promise resolves.
+ */
 export async function toResolve(this: MatcherContext, actual: Promise<unknown>) {
   const { matcherHint, printReceived } = this.utils;
 

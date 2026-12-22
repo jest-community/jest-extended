@@ -76,6 +76,22 @@ describe('matchers comparing iterables', () => {
       },
     ],
     [
+      'toHaveBeenCalledTimesWith',
+      () => {
+        const mock = jest.fn();
+        mock(map);
+        mock(differentMap);
+        mock(map);
+        expect(mock).toHaveBeenCalledTimesWith(2, equalMap);
+      },
+      () => {
+        const mock = jest.fn();
+        mock(map);
+        mock(differentMap);
+        expect(mock).toHaveBeenCalledTimesWith(2, differentMap);
+      },
+    ],
+    [
       'toIncludeSameMembers',
       () => expect([map]).toIncludeSameMembers([equalMap]),
       () => expect([map]).toIncludeSameMembers([differentMap]),
@@ -104,6 +120,31 @@ describe('matchers comparing iterables', () => {
       'toIncludeSamePartialMembers',
       () => expect([{ key: map }]).toIncludeSamePartialMembers([{ key: equalMap }]),
       () => expect([{ key: map }]).toIncludeSamePartialMembers([{ key: differentMap }]),
+    ],
+    [
+      'toHaveThrown',
+      () => {
+        const mock = jest.fn(() => {
+          throw map;
+        });
+        try {
+          mock();
+        } catch {
+          // Expected throw
+        }
+        expect(mock).toHaveThrown(equalMap);
+      },
+      () => {
+        const mock = jest.fn(() => {
+          throw map;
+        });
+        try {
+          mock();
+        } catch {
+          // Expected throw
+        }
+        expect(mock).toHaveThrown(differentMap);
+      },
     ],
   ];
 

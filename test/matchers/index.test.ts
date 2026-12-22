@@ -31,16 +31,16 @@ describe('asymmetric matchers', () => {
   });
 
   describe('negative matchers', () => {
-    test('not.toInclude', () => {
+    test('not.toStartWith', () => {
       const data = 'bob';
-      expect(data).not.toEqual(expect.toInclude('alice'));
-      expect(data).toEqual(expect.not.toInclude('alice'));
+      expect(data).not.toEqual(expect.toStartWith('alice'));
+      expect(data).toEqual(expect.not.toStartWith('alice'));
     });
 
     test('not.toContainKey', () => {
       const data = { hello: 'world' };
       expect(data).not.toEqual(expect.toContainKey('foo'));
-      expect('bob').toEqual(expect.not.toInclude('foo'));
+      expect(data).toEqual(expect.not.toContainKey('foo'));
     });
   });
 });
