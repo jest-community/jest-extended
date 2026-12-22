@@ -50,6 +50,23 @@ describe('.toIncludeSameMembers', () => {
     expect(gen()).toIncludeSameMembers([3, 1, 2]);
   });
 
+  test('passes when a looser expected member comes before a stricter one', () => {
+    expect([1, 'a']).toIncludeSameMembers([expect.anything(), 1]);
+    expect([{ a: 1, b: 2 }, { a: 1 }]).toIncludeSameMembers([expect.objectContaining({ a: 1 }), { a: 1, b: 2 }]);
+    expect([{ a: 1, b: 2 }, { b: 2, c: 3 }, { a: 1 }]).toIncludeSameMembers([
+      expect.objectContaining({ a: 1 }),
+      expect.objectContaining({ b: 2 }),
+      { b: 2, c: 3 },
+    ]);
+  });
+
+  test('fails when re-pairing cannot satisfy all expected members', () => {
+    expect([1, 'a']).not.toIncludeSameMembers([expect.any(Number), 1]);
+    expect(() => expect([1, 'a', 'b']).toIncludeSameMembers([expect.anything(), 1, 'c'])).toThrow(
+      /- Missing[\s\S]*\+ Extra[\s\S]*-\s+"c"[\s\S]*\+\s+"b"/,
+    );
+  });
+
   test('fails when the arrays are not equal in length', () => {
     expect(() => expect([1, 2]).toIncludeSameMembers([1])).toThrowErrorMatchingSnapshot();
   });
@@ -123,6 +140,10 @@ describe('.not.toIncludeSameMembers', () => {
     expect([1]).not.toIncludeSameMembers([1, 1]);
     expect([1, 2]).not.toIncludeSameMembers([1, 2, 2]);
     expect([1, 2, 3]).not.toIncludeSameMembers([2, 3, 4]);
+  });
+
+  test('fails when members only match after re-pairing a looser expected member', () => {
+    expect(() => expect([1, 'a']).not.toIncludeSameMembers([expect.anything(), 1])).toThrowErrorMatchingSnapshot();
   });
 
   test('passes when no elements match', () => {

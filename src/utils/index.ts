@@ -204,3 +204,75 @@ export const toSameValueKey = (value: unknown) => (Object.is(value, -0) ? NEGATI
 
 export const areAllPrimitives = (values: readonly unknown[]) =>
   values.every(v => v === null || (typeof v !== 'object' && typeof v !== 'function'));
+
+interface MatchStep {
+  expectedIndex: number;
+  actualIndex: number;
+  previous?: MatchStep;
+}
+
+/**
+ * Pairs each expected item with its own actual item. An expected item takes the first free
+ * match; when there is none, items paired earlier are moved to other matches where possible,
+ * so a loose expected item (an asymmetric matcher or a partial object) cannot take the only
+ * match of a later one. Returns the indices of the expected items left without a match and,
+ * for each actual item, the index of the expected item it was paired with (or -1).
+ */
+export const matchMembers = <E = unknown, A = unknown>(
+  expected: readonly E[],
+  actual: readonly A[],
+  isMatch: (expectedItem: E, actualItem: A) => boolean,
+  stopOnFirstMissing: boolean,
+) => {
+  const pairedExpected = new Int32Array(actual.length).fill(-1);
+  const missing: number[] = [];
+
+  const pair = (expectedIndex: number) => {
+    const expectedItem = expected[expectedIndex]!;
+    for (let actualIndex = 0; actualIndex < actual.length; actualIndex++) {
+      if (pairedExpected[actualIndex] === -1 && isMatch(expectedItem, actual[actualIndex]!)) {
+        pairedExpected[actualIndex] = expectedIndex;
+        return true;
+      }
+    }
+
+    const visited = new Uint8Array(actual.length);
+    const queue: MatchStep[] = [{ expectedIndex, actualIndex: -1 }];
+    for (const step of queue) {
+      const stepExpected = expected[step.expectedIndex]!;
+      for (let actualIndex = 0; actualIndex < actual.length; actualIndex++) {
+        const owner = pairedExpected[actualIndex]!;
+        if (
+          visited[actualIndex] ||
+          (step.actualIndex === -1 && owner === -1) ||
+          !isMatch(stepExpected, actual[actualIndex]!)
+        ) {
+          continue;
+        }
+        visited[actualIndex] = 1;
+        let next: MatchStep = { expectedIndex: owner, actualIndex, previous: step };
+        if (owner !== -1) {
+          queue.push(next);
+          continue;
+        }
+        while (next.previous) {
+          pairedExpected[next.actualIndex] = next.previous.expectedIndex;
+          next = next.previous;
+        }
+        return true;
+      }
+    }
+    return false;
+  };
+
+  for (let expectedIndex = 0; expectedIndex < expected.length; expectedIndex++) {
+    if (!pair(expectedIndex)) {
+      missing.push(expectedIndex);
+      if (stopOnFirstMissing) {
+        break;
+      }
+    }
+  }
+
+  return { missing, pairedExpected };
+};

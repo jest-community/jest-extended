@@ -51,6 +51,19 @@ describe('.toContainAllValues', () => {
     expect({ a: 1, b: 1 }).toContainAllValues([1, 1]);
   });
 
+  test('passes when a looser expected value comes before a stricter one', () => {
+    expect({ a: 1, b: 'x' }).toContainAllValues([expect.anything(), 1]);
+    expect({ a: { x: 1, y: 2 }, b: { y: 2, z: 3 }, c: { x: 1 } }).toContainAllValues([
+      expect.objectContaining({ x: 1 }),
+      expect.objectContaining({ y: 2 }),
+      { y: 2, z: 3 },
+    ]);
+  });
+
+  test('fails when re-pairing cannot satisfy all expected values', () => {
+    expect({ a: 1, b: 'x' }).not.toContainAllValues([expect.any(Number), 1]);
+  });
+
   test('fails when given object has duplicate values and expected has a value not in the object', () => {
     expect(() => expect({ a: 1, b: 1 }).toContainAllValues([1, 2])).toThrowErrorMatchingSnapshot();
   });

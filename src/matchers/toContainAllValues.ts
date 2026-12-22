@@ -1,5 +1,5 @@
 import type { MatcherContext } from 'src/utils';
-import { areAllPrimitives, isObject, toSameValueKey } from 'src/utils';
+import { areAllPrimitives, isObject, matchMembers, toSameValueKey } from 'src/utils';
 
 /**
  * Use `.toContainAllValues` when checking if an object only contains all of the provided values.
@@ -30,15 +30,8 @@ export function toContainAllValues<E = unknown>(this: MatcherContext, actual: un
         });
       } else {
         const equalityTesters = [...customTesters, this.utils.iterableEquality];
-        const remaining = [...objectValues];
-        pass = values.every(expectedValue => {
-          const index = remaining.findIndex(objectValue => this.equals(expectedValue, objectValue, equalityTesters));
-          if (index === -1) {
-            return false;
-          }
-          remaining.splice(index, 1);
-          return true;
-        });
+        const equals = (a: unknown, b: unknown) => this.equals(a, b, equalityTesters);
+        pass = matchMembers(values, objectValues, equals, true).missing.length === 0;
       }
     }
   }
