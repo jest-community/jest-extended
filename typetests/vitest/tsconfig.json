@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "target": "es2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "types": ["node"],
+    "strict": true,
+    "noEmit": true,
+    "paths": {
+      "vitest": ["./vitest-stub.d.ts"]
+    }
+  },
+  "include": ["./**/*.ts"]
+}

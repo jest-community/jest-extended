@@ -30,6 +30,7 @@
     "test:updateSnapshot": "yarn test --updateSnapshot",
     "test:coverage": "yarn test --coverage",
     "test:watch": "yarn test --watch",
+    "test:types": "node scripts/check-typetests-coverage.cjs && tstyche",
     "test:vitest": "node examples/vitest/run.cjs",
     "typecheck": "tsc --noEmit",
     "dev:docs": "cd website && yarn start"
@@ -75,6 +76,7 @@
     "prettier": "^3.0.0",
     "ts-jest": "^29.0.0",
     "tsc-alias": "^1.8.0",
+    "tstyche": "^8.0.0",
     "typescript": "npm:@typescript/typescript6@^6.0.2"
   },
   "dependencies": {

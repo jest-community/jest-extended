@@ -4510,6 +4510,7 @@ __metadata:
     prettier: "npm:^3.0.0"
     ts-jest: "npm:^29.0.0"
     tsc-alias: "npm:^1.8.0"
+    tstyche: "npm:^8.0.0"
     typescript: "npm:@typescript/typescript6@^6.0.2"
   peerDependencies:
     jest: ">=27.2.5"
@@ -6279,6 +6280,20 @@ __metadata:
     minimist: "npm:^1.2.6"
     strip-bom: "npm:^3.0.0"
   checksum: 10c0/5b4f301a2b7a3766a986baf8fc0e177eb80bdba6e396792ff92dc23b5bca8bb279fc96517dcaaef63a3b49bebc6c4c833653ec58155780bc906bdbcf7dda0ef5
+  languageName: node
+  linkType: hard
+
+"tstyche@npm:^8.0.0":
+  version: 8.0.0
+  resolution: "tstyche@npm:8.0.0"
+  peerDependencies:
+    typescript: ">=5.4 <7.0 || >=7.1"
+  peerDependenciesMeta:
+    typescript:
+      optional: true
+  bin:
+    tstyche: ./dist/bin.js
+  checksum: 10c0/ed899b4ae675f7ee05e7430c151c719a0438d746fd6f5388fa160252629110f28a01d91af167345debcd12bf1aeec946131483cdd758fb00b7e389bee143ede3
   languageName: node
   linkType: hard
 
