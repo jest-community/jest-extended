@@ -73,6 +73,7 @@ jobs:
           cache: 'yarn'
       - run: yarn install --immutable
       - run: yarn build
+      - run: yarn check:type-drift
       - run: yarn lint
       - run: yarn typecheck
       - run: |
