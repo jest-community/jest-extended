@@ -134,6 +134,9 @@ jobs:
       - name: install
         run: yarn install --immutable
 
+      - name: build
+        run: yarn build
+
       - name: Create Release Pull Request or Publish to npm
         id: changesets
         uses: changesets/action@v2.2.0
@@ -141,7 +144,7 @@ jobs:
           publish-script: yarn changeset publish
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          YARN_NPM_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: Label Release Pull Request
         if: steps.changesets.outputs.pr-number
