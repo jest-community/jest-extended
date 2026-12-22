@@ -18,6 +18,8 @@
   ],
   "scripts": {
     "clean": "node clean.js",
+    "bench": "node benchmarks/run.mjs",
+    "bench:check": "node benchmarks/run.mjs --check-coverage",
     "generate:types": "node scripts/generate-types.cjs",
     "build": "yarn clean && yarn generate:types && tsc && tsc-alias",
     "lint": "eslint .",
