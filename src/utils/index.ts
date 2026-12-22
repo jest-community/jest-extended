@@ -48,6 +48,9 @@ export const contains = (equals: (a: unknown, b: unknown) => boolean, list: read
  * (for example `fs.Stats` times, which Node creates outside Jest's test sandbox) are recognised too.
  */
 export const isDate = (value: unknown): value is Date => {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
   try {
     Date.prototype.getTime.call(value);
     return true;

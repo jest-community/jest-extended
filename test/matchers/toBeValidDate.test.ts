@@ -35,6 +35,8 @@ describe('.not.toBeValidDate', () => {
     [null],
     [NaN],
     [{ getTime: () => 0 }],
+    [{ [Symbol.toStringTag]: 'Date' }],
+    [Object.create(Date.prototype)],
     [runInNewContext("new Date('invalid')")],
   ])('passes when not given a date: %s', given => {
     expect(given).not.toBeValidDate();
