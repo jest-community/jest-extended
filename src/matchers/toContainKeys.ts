@@ -1,4 +1,5 @@
 import type { MatcherContext } from 'src/utils';
+import { isObject } from 'src/utils';
 
 export function toContainKeys<E = unknown>(
   this: MatcherContext,
@@ -7,7 +8,7 @@ export function toContainKeys<E = unknown>(
 ) {
   const { printReceived, printExpected, matcherHint } = this.utils;
 
-  const pass = expected.every(key => actual != null && Object.hasOwn(actual as object, key));
+  const pass = isObject(actual) && expected.every(key => Object.hasOwn(actual, key));
 
   return {
     pass,

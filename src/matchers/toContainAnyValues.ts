@@ -1,5 +1,5 @@
 import type { MatcherContext } from 'src/utils';
-import { contains } from 'src/utils';
+import { contains, isObject } from 'src/utils';
 
 export function toContainAnyValues<E = unknown>(this: MatcherContext, actual: unknown, expected: readonly E[]) {
   const { printReceived, printExpected, matcherHint } = this.utils;
@@ -7,8 +7,8 @@ export function toContainAnyValues<E = unknown>(this: MatcherContext, actual: un
   const equalityTesters = [...(this.customTesters ?? []), this.utils.iterableEquality];
 
   let pass = false;
-  if (typeof actual === 'object' && actual !== null && !Array.isArray(actual)) {
-    const objectValues = Object.values(actual as Record<string, unknown>);
+  if (isObject(actual)) {
+    const objectValues = Object.values(actual);
     pass = expected.some(value => contains((a, b) => this.equals(a, b, equalityTesters), objectValues, value));
   }
 

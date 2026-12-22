@@ -10,12 +10,15 @@
     "types/matchers.d.ts",
     "all.js",
     "all.d.ts",
+    "jest-globals.js",
+    "jest-globals.d.ts",
     "vitest.js",
     "vitest.d.ts",
     "vitest.d.mts"
   ],
   "scripts": {
     "clean": "node clean.js",
+    "check:type-drift": "node scripts/check-type-drift.cjs",
     "build": "yarn clean && tsc && tsc-alias",
     "lint": "eslint .",
     "lint:fix": "yarn lint --fix",

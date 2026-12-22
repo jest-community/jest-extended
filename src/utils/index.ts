@@ -81,6 +81,9 @@ export const isJestMockOrSpy = (value: unknown): value is JestMockOrSpy => {
   );
 };
 
+export const isObject = (value: unknown): value is Record<PropertyKey, unknown> =>
+  Object.prototype.toString.call(value) === '[object Object]';
+
 export const testMessage = (pattern: RegExp, message: string) => {
   const stateful = pattern.global || pattern.sticky;
   if (!stateful || Object.getOwnPropertyDescriptor(pattern, 'lastIndex')?.writable === false) {

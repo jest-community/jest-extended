@@ -8,6 +8,7 @@ if (jestExpect !== undefined) {
   throw new Error(
     "Unable to find Jest's global expect. " +
       'Please check you have added jest-extended correctly to your jest configuration. ' +
-      'See https://github.com/jest-community/jest-extended#setup for help.',
+      'If you are running Jest with injectGlobals: false, use jest-extended/jest-globals instead. ' +
+      'See https://jest-extended.jestcommunity.dev/docs/getting-started/setup for help.',
   );
 }

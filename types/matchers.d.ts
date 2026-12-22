@@ -279,7 +279,7 @@ export interface CustomMatchers<R, Mock> {
    *
    * @param {String} key
    */
-  toContainKey(key: string): R;
+  toContainKey<E = unknown>(key: keyof E | string): R;
 
   /**
    * Use `.toContainKeys` when checking if an object has all of the provided keys.
@@ -425,13 +425,23 @@ export interface CustomMatchers<R, Mock> {
   toIncludeMultiple(substring: readonly string[]): R;
 
   /**
+   * Use `.toThrowSatisfying` when checking if a callback function throws an error that satisfies a predicate function or asymmetric matcher.
+   *
+   * @param {Function | AsymmetricMatcher} predicate
+   */
+  toThrowSatisfying<E = any>(predicate: ((error: E) => boolean) | AsymmetricMatcher): R;
+
+  /**
    * Use `.toThrowWithMessage` when checking if a callback function throws an error of a given type with a given error message.
    *
    * @param {Function} type
    * @param {String | RegExp} message
    */
   toThrowWithMessage(
-    type: (new (...args: any[]) => { message: string }) | ((...args: any[]) => { message: string }),
+    type:
+      | (new (...args: any[]) => { message: string })
+      | (abstract new (...args: any[]) => { message: string })
+      | ((...args: any[]) => { message: string }),
     message: string | RegExp,
   ): R;
 
