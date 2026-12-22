@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
@@ -14,6 +15,8 @@ function parseArgs(argv) {
     dist: 'dist',
     compare: null,
     filter: null,
+    output: null,
+    ifChanged: false,
     checkCoverage: false,
     json: false,
     markdown: false,
@@ -30,6 +33,10 @@ function parseArgs(argv) {
         .split(',')
         .map(s => s.trim())
         .filter(Boolean);
+    } else if (arg === '--output') {
+      opts.output = argv[++i];
+    } else if (arg === '--if-changed') {
+      opts.ifChanged = true;
     } else if (arg === '--check-coverage') {
       opts.checkCoverage = true;
     } else if (arg === '--json') {
@@ -179,19 +186,151 @@ function detectRegression(entry) {
   return flags;
 }
 
+function parseDurationUs(text) {
+  const trimmed = text.trim();
+  if (trimmed === '—') return null;
+  const match = trimmed.match(/^([\d.]+)\s*(ms|µs)$/);
+  if (!match) return null;
+  const value = Number(match[1]);
+  return match[2] === 'ms' ? value * 1000 : value;
+}
+
+function parseResultsMarkdown(markdown) {
+  const headerMatch = markdown.match(/Generated on Node\.js `v(\d+)\.[^`]+` \(`([^`]+)`\)/);
+  const matchers = new Map();
+  let inFullSection = false;
+
+  for (const line of markdown.split(/\r?\n/)) {
+    if (
+      line.startsWith('## Collection, Object, String & Mock Matchers') ||
+      line.startsWith('## Scalar, Type, Date, Function & Promise Matchers')
+    ) {
+      inFullSection = true;
+      continue;
+    }
+    if (line.startsWith('## ')) {
+      inFullSection = false;
+      continue;
+    }
+    if (!inFullSection || !line.startsWith('| `')) continue;
+
+    const cols = line
+      .split('|')
+      .slice(1, -1)
+      .map(c => c.trim());
+    const nameMatch = cols[0]?.match(/^`([^`]+)`$/);
+    if (!nameMatch) continue;
+    const smallUs = parseDurationUs(cols[2] ?? '');
+    const largeUs = cols.length >= 4 ? parseDurationUs(cols[3] ?? '') : null;
+    matchers.set(nameMatch[1], { smallUs, largeUs });
+  }
+
+  return {
+    nodeMajor: headerMatch ? headerMatch[1] : null,
+    platform: headerMatch ? headerMatch[2] : null,
+    matchers,
+  };
+}
+
+function findMeaningfulChanges(previousMarkdown, results) {
+  const prev = parseResultsMarkdown(previousMarkdown);
+  const reasons = [];
+  const currentNodeMajor = process.versions.node.split('.')[0];
+  const currentPlatform = `${process.platform}-${process.arch}`;
+
+  if (prev.nodeMajor !== currentNodeMajor || prev.platform !== currentPlatform) {
+    reasons.push(
+      `environment changed (Node v${prev.nodeMajor} ${prev.platform} → Node v${currentNodeMajor} ${currentPlatform})`,
+    );
+  }
+
+  const nextNames = new Set(results.map(r => r.name));
+  const added = results.filter(r => !prev.matchers.has(r.name)).map(r => r.name);
+  const removed = [...prev.matchers.keys()].filter(name => !nextNames.has(name));
+  if (added.length > 0) reasons.push(`added matchers: ${added.join(', ')}`);
+  if (removed.length > 0) reasons.push(`removed matchers: ${removed.join(', ')}`);
+
+  const shifted = [];
+  for (const r of results) {
+    const p = prev.matchers.get(r.name);
+    if (!p) continue;
+    if (r.largeUs !== null && p.largeUs !== null) {
+      const delta = Math.abs(r.largeUs - p.largeUs);
+      const pct = (delta / Math.max(p.largeUs, 0.001)) * 100;
+      if (pct >= 40 && delta >= 1000) {
+        shifted.push(`${r.name} (Large ${formatDelta(p.largeUs, r.largeUs)})`);
+      }
+    } else if (r.smallUs !== null && p.smallUs !== null) {
+      const delta = Math.abs(r.smallUs - p.smallUs);
+      const pct = (delta / Math.max(p.smallUs, 0.001)) * 100;
+      if (pct >= 50 && delta >= 25) {
+        shifted.push(`${r.name} (Small ${formatDelta(p.smallUs, r.smallUs)})`);
+      }
+    }
+  }
+  if (shifted.length > 0) {
+    reasons.push(`timing changes beyond jitter threshold: ${shifted.join(', ')}`);
+  }
+
+  return reasons;
+}
+
+function writeOutput(content, outputPath) {
+  if (outputPath) {
+    const resolved = path.resolve(outputPath);
+    fs.mkdirSync(path.dirname(resolved), { recursive: true });
+    fs.writeFileSync(resolved, `${content}\n`, 'utf8');
+  } else {
+    console.log(content);
+  }
+}
+
 function renderSingleMarkdown(results, totalMatchers) {
+  const withLarge = results.filter(r => r.largeUs !== null).sort((a, b) => b.largeUs - a.largeUs);
+  const scalar = results.filter(r => r.largeUs === null).sort((a, b) => b.smallUs - a.smallUs);
+  const candidates = withLarge.filter(r => r.largeUs >= 500 || (r.ratio !== null && r.ratio >= 100));
+
   const lines = [
-    `### Matcher Benchmarks (${results.length}/${totalMatchers} matchers)`,
-    `Small: \`N=${SMALL_SIZE}, M=${SMALL_EXPECTED}\` | Large: \`N=${LARGE_SIZE}, M=${LARGE_EXPECTED}\` (median of ${ROUNDS} rounds)`,
+    '# Matcher Benchmark Results',
     '',
-    '| Matcher | Category | Small | Large | Large / Small |',
-    '| --- | --- | ---: | ---: | ---: |',
+    `Generated on Node.js \`${process.version}\` (\`${process.platform}-${process.arch}\`) — ${results.length}/${totalMatchers} matchers, median of ${ROUNDS} rounds (Small: \`N=${SMALL_SIZE}, M=${SMALL_EXPECTED}\`, Large: \`N=${LARGE_SIZE}, M=${LARGE_EXPECTED}\`).`,
+    '',
   ];
 
-  const sorted = [...results].sort((a, b) => (b.largeUs ?? b.smallUs) - (a.largeUs ?? a.smallUs));
-  for (const r of sorted) {
-    const ratio = r.ratio !== null ? `${r.ratio.toFixed(0)}×` : '—';
-    lines.push(`| \`${r.name}\` | ${r.category} | ${formatUs(r.smallUs)} | ${formatUs(r.largeUs)} | ${ratio} |`);
+  if (candidates.length > 0) {
+    lines.push('## Top Optimization Candidates');
+    lines.push('');
+    lines.push('Matchers with `Large >= 0.5 ms` or `Large / Small >= 100×`:');
+    lines.push('');
+    lines.push('| Matcher | Category | Small | Large | Large / Small |');
+    lines.push('| --- | --- | ---: | ---: | ---: |');
+    for (const r of candidates) {
+      const ratio = r.ratio !== null ? `${r.ratio.toFixed(0)}×` : '—';
+      lines.push(`| \`${r.name}\` | ${r.category} | ${formatUs(r.smallUs)} | ${formatUs(r.largeUs)} | ${ratio} |`);
+    }
+    lines.push('');
+  }
+
+  if (withLarge.length > 0) {
+    lines.push('## Collection, Object, String & Mock Matchers');
+    lines.push('');
+    lines.push('| Matcher | Category | Small | Large | Large / Small |');
+    lines.push('| --- | --- | ---: | ---: | ---: |');
+    for (const r of withLarge) {
+      const ratio = r.ratio !== null ? `${r.ratio.toFixed(0)}×` : '—';
+      lines.push(`| \`${r.name}\` | ${r.category} | ${formatUs(r.smallUs)} | ${formatUs(r.largeUs)} | ${ratio} |`);
+    }
+    lines.push('');
+  }
+
+  if (scalar.length > 0) {
+    lines.push('## Scalar, Type, Date, Function & Promise Matchers');
+    lines.push('');
+    lines.push('| Matcher | Category | Small |');
+    lines.push('| --- | --- | ---: |');
+    for (const r of scalar) {
+      lines.push(`| \`${r.name}\` | ${r.category} | ${formatUs(r.smallUs)} |`);
+    }
   }
 
   return lines.join('\n');
@@ -317,9 +456,25 @@ async function runSingle(opts) {
   }
 
   if (opts.json) {
-    console.log(JSON.stringify({ totalMatchers: total, results }, null, 2));
+    const payload = {
+      node: process.version,
+      platform: `${process.platform}-${process.arch}`,
+      totalMatchers: total,
+      results,
+    };
+    writeOutput(JSON.stringify(payload, null, 2), opts.output);
   } else {
-    console.log(renderSingleMarkdown(results, total));
+    const rendered = renderSingleMarkdown(results, total);
+    if (opts.ifChanged && opts.output && fs.existsSync(path.resolve(opts.output))) {
+      const previous = fs.readFileSync(path.resolve(opts.output), 'utf8');
+      const reasons = findMeaningfulChanges(previous, results);
+      if (reasons.length === 0) {
+        console.log(`Skipped updating ${opts.output}: all ${results.length} matchers are within jitter threshold.`);
+        return;
+      }
+      console.log(`Updating ${opts.output}: ${reasons.join('; ')}.`);
+    }
+    writeOutput(rendered, opts.output);
   }
 }
 
@@ -421,11 +576,8 @@ async function runCompare(opts) {
     }
   }
 
-  if (opts.json) {
-    console.log(JSON.stringify({ compared, added }, null, 2));
-  } else {
-    console.log(renderCompareMarkdown(compared, added));
-  }
+  const output = opts.json ? JSON.stringify({ compared, added }, null, 2) : renderCompareMarkdown(compared, added);
+  writeOutput(output, opts.output);
 }
 
 async function main() {
