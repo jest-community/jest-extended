@@ -5,7 +5,7 @@ import { isJestMockOrSpy } from 'src/utils';
 /**
  * Use `.toHaveBeenCalledExactlyOnceWith` to check if a `Mock` was called exactly one time with the expected arguments.
  */
-export function toHaveBeenCalledExactlyOnceWith(this: MatcherContext, received: unknown, ...expected: unknown[]) {
+export function toHaveBeenCalledExactlyOnceWith(this: MatcherContext, received: unknown, ...args: unknown[]) {
   const { printReceived, printExpected, printWithType, matcherHint } = this.utils;
 
   if (!isJestMockOrSpy(received)) {
@@ -22,9 +22,9 @@ export function toHaveBeenCalledExactlyOnceWith(this: MatcherContext, received: 
 
   const actual = received.mock.calls[0];
   const invokedOnce = received.mock.calls.length === 1;
-  const oneArgument = actual?.length === 1 && expected.length === 1;
+  const oneArgument = actual?.length === 1 && args.length === 1;
   const equalityTesters = [...(this.customTesters ?? []), this.utils.iterableEquality];
-  const pass = invokedOnce && this.equals(expected, actual, equalityTesters);
+  const pass = invokedOnce && this.equals(args, actual, equalityTesters);
 
   return {
     pass,
@@ -34,14 +34,14 @@ export function toHaveBeenCalledExactlyOnceWith(this: MatcherContext, received: 
         ? matcherHint('.not.toHaveBeenCalledExactlyOnceWith', 'received', '') +
             '\n\n' +
             'Expected mock to be invoked some number of times other than once or once with ' +
-            `arguments other than ${printExpected(expected)}, but was invoked ` +
+            `arguments other than ${printExpected(args)}, but was invoked ` +
             `${printReceived(received.mock.calls.length)} times with ${printReceived(actual)}`
         : matcherHint('.toHaveBeenCalledExactlyOnceWith') +
             '\n\n' +
             (invokedOnce
               ? oneArgument
-                ? printDiffOrStringify(expected[0], actual[0], 'Expected', 'Received', expand)
-                : printDiffOrStringify(expected, actual, 'Expected arguments', 'Received arguments', expand)
+                ? printDiffOrStringify(args[0], actual[0], 'Expected', 'Received', expand)
+                : printDiffOrStringify(args, actual, 'Expected arguments', 'Received arguments', expand)
               : 'Expected mock function to have been called exactly once, but it was called ' +
                 `${printReceived(received.mock.calls.length)} times`);
     },

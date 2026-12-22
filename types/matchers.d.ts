@@ -23,12 +23,12 @@ export interface CustomMatchers<R, Mock> {
   /**
    * Use `.toBeAfter` when checking if a date occurs after the expected date.
    */
-  toBeAfter(after: Date): R;
+  toBeAfter(date: Date): R;
 
   /**
    * Use `.toBeAfterOrEqualTo` when checking if a date equals or occurs after the expected date.
    */
-  toBeAfterOrEqualTo(expected: Date): R;
+  toBeAfterOrEqualTo(date: Date): R;
 
   /**
    * Use `.toBeArray` when checking if a value is an `Array`.
@@ -38,17 +38,17 @@ export interface CustomMatchers<R, Mock> {
   /**
    * Use `.toBeArrayOfSize` when checking if a value is an `Array` of the expected size.
    */
-  toBeArrayOfSize(expected: number): R;
+  toBeArrayOfSize(size: number): R;
 
   /**
    * Use `.toBeBefore` when checking if a date occurs before the expected date.
    */
-  toBeBefore(expected: Date): R;
+  toBeBefore(date: Date): R;
 
   /**
    * Use `.toBeBeforeOrEqualTo` when checking if a date equals or occurs before the expected date.
    */
-  toBeBeforeOrEqualTo(expected: Date): R;
+  toBeBeforeOrEqualTo(date: Date): R;
 
   /**
    * Use `.toBeBetween` when checking if a date occurs between `startDate` and `endDate`.
@@ -149,7 +149,7 @@ export interface CustomMatchers<R, Mock> {
   /**
    * Use `.toBeOneOf` when checking if a value is a member of a given Array.
    */
-  toBeOneOf<E = unknown>(expected: readonly E[]): R;
+  toBeOneOf<E = unknown>(members: readonly E[]): R;
 
   /**
    * Use `.toBePositive` when checking if a value is a positive `Number` or `BigInt`.
@@ -204,67 +204,67 @@ export interface CustomMatchers<R, Mock> {
   /**
    * Use `.toContainAllEntries` when checking if an object only contains all of the provided entries.
    */
-  toContainAllEntries<E = unknown>(expected: readonly (readonly [keyof E, E[keyof E]])[]): R;
+  toContainAllEntries<E = unknown>(entries: readonly (readonly [keyof E, E[keyof E]])[]): R;
 
   /**
    * Use `.toContainAllKeys` when checking if an object only contains all of the provided keys.
    */
-  toContainAllKeys<E = unknown>(expected: readonly (keyof E | string)[]): R;
+  toContainAllKeys<E = unknown>(keys: readonly (keyof E | string)[]): R;
 
   /**
    * Use `.toContainAllValues` when checking if an object only contains all of the provided values.
    */
-  toContainAllValues<E = unknown>(expected: readonly E[]): R;
+  toContainAllValues<E = unknown>(values: readonly E[]): R;
 
   /**
    * Use `.toContainAnyEntries` when checking if an object contains at least one of the provided entries.
    */
-  toContainAnyEntries<E = unknown>(expected: readonly (readonly [keyof E, E[keyof E]])[]): R;
+  toContainAnyEntries<E = unknown>(entries: readonly (readonly [keyof E, E[keyof E]])[]): R;
 
   /**
    * Use `.toContainAnyKeys` when checking if an object contains at least one of the provided keys.
    */
-  toContainAnyKeys<E = unknown>(expected: readonly (keyof E | string)[]): R;
+  toContainAnyKeys<E = unknown>(keys: readonly (keyof E | string)[]): R;
 
   /**
    * Use `.toContainAnyValues` when checking if an object contains at least one of the provided values.
    */
-  toContainAnyValues<E = unknown>(expected: readonly E[]): R;
+  toContainAnyValues<E = unknown>(values: readonly E[]): R;
 
   /**
    * Use `.toContainEntries` when checking if an object contains all of the provided entries.
    */
-  toContainEntries<E = unknown>(expected: readonly (readonly [keyof E, E[keyof E]])[]): R;
+  toContainEntries<E = unknown>(entries: readonly (readonly [keyof E, E[keyof E]])[]): R;
 
   /**
    * Use `.toContainEntry` when checking if an object contains the provided entry.
    */
-  toContainEntry<E = unknown>(expected: readonly [keyof E, E[keyof E]]): R;
+  toContainEntry<E = unknown>(entry: readonly [keyof E, E[keyof E]]): R;
 
   /**
    * Use `.toContainKey` when checking if an object contains the provided key.
    */
-  toContainKey<E = unknown>(expected: keyof E | string): R;
+  toContainKey<E = unknown>(key: keyof E | string): R;
 
   /**
    * Use `.toContainKeys` when checking if an object has all of the provided keys.
    */
-  toContainKeys<E = unknown>(expected: readonly (keyof E | string)[]): R;
+  toContainKeys<E = unknown>(keys: readonly (keyof E | string)[]): R;
 
   /**
    * Use `.toContainValue` when checking if an object contains the provided value.
    */
-  toContainValue<E = unknown>(expected: E): R;
+  toContainValue<E = unknown>(value: E): R;
 
   /**
    * Use `.toContainValues` when checking if an object contains all of the provided values.
    */
-  toContainValues<E = unknown>(expected: readonly E[]): R;
+  toContainValues<E = unknown>(values: readonly E[]): R;
 
   /**
    * Use `.toEndWith` when checking if a `String` ends with a given `String` suffix.
    */
-  toEndWith(expected: string): R;
+  toEndWith(suffix: string): R;
 
   /**
    * Use `.toEqualCaseInsensitive` when checking if a string is equal (===) to another ignoring the casing of both strings.
@@ -279,17 +279,17 @@ export interface CustomMatchers<R, Mock> {
   /**
    * Use `.toHaveBeenCalledAfter` when checking if a `Mock` was called after another `Mock`.
    */
-  toHaveBeenCalledAfter(expected: Mock, failIfNoFirstInvocation?: boolean): R;
+  toHaveBeenCalledAfter(mock: Mock, failIfNoFirstInvocation?: boolean): R;
 
   /**
    * Use `.toHaveBeenCalledBefore` when checking if a `Mock` was called before another `Mock`.
    */
-  toHaveBeenCalledBefore(expected: Mock, failIfNoSecondInvocation?: boolean): R;
+  toHaveBeenCalledBefore(mock: Mock, failIfNoSecondInvocation?: boolean): R;
 
   /**
    * Use `.toHaveBeenCalledExactlyOnceWith` to check if a `Mock` was called exactly one time with the expected arguments.
    */
-  toHaveBeenCalledExactlyOnceWith(...expected: unknown[]): R;
+  toHaveBeenCalledExactlyOnceWith(...args: unknown[]): R;
 
   /**
    * Use `.toHaveBeenCalledOnce` to check if a `Mock` was called exactly one time.
@@ -299,7 +299,7 @@ export interface CustomMatchers<R, Mock> {
   /**
    * Use `.toHaveBeenCalledTimesWith` to check if a `Mock` was called a specific number of times with the expected arguments.
    */
-  toHaveBeenCalledTimesWith(times: number, ...expected: unknown[]): R;
+  toHaveBeenCalledTimesWith(times: number, ...args: unknown[]): R;
 
   /**
    * Use `.toHaveThrown` when checking if a `Mock` threw an error.
@@ -309,42 +309,42 @@ export interface CustomMatchers<R, Mock> {
   /**
    * Use `.toIncludeAllMembers` when checking if an `Array` or non-string `Iterable` contains all of the same members of a given set.
    */
-  toIncludeAllMembers<E = unknown>(expected: NonStringIterable<E>): R;
+  toIncludeAllMembers<E = unknown>(members: NonStringIterable<E>): R;
 
   /**
    * Use `.toIncludeAllPartialMembers` when checking if an `Array` or non-string `Iterable` contains all of the same partial members of a given set.
    */
-  toIncludeAllPartialMembers<E = unknown>(expected: NonStringIterable<E>): R;
+  toIncludeAllPartialMembers<E = unknown>(members: NonStringIterable<E>): R;
 
   /**
    * Use `.toIncludeAnyMembers` when checking if an `Array` or non-string `Iterable` contains any of the members of a given set.
    */
-  toIncludeAnyMembers<E = unknown>(expected: NonStringIterable<E>): R;
+  toIncludeAnyMembers<E = unknown>(members: NonStringIterable<E>): R;
 
   /**
    * Use `.toIncludeMultiple` when checking if a `String` includes all of the given substrings.
    */
-  toIncludeMultiple(expected: readonly string[]): R;
+  toIncludeMultiple(substrings: readonly string[]): R;
 
   /**
    * Use `.toIncludeRepeated` when checking if a `String` includes the given `String` substring the correct number of times.
    */
-  toIncludeRepeated(expected: string, occurrences: number): R;
+  toIncludeRepeated(substring: string, occurrences: number): R;
 
   /**
    * Use `.toIncludeSameMembers` when checking if two `Array`s or non-string `Iterable`s contain equal values, in any order.
    */
-  toIncludeSameMembers<E = unknown>(expected: NonStringIterable<E>): R;
+  toIncludeSameMembers<E = unknown>(members: NonStringIterable<E>): R;
 
   /**
    * Use `.toIncludeSamePartialMembers` when checking if an `Array` or non-string `Iterable` contains exactly the same partial members as a given set, in any order.
    */
-  toIncludeSamePartialMembers<E = unknown>(expected: NonStringIterable<E>): R;
+  toIncludeSamePartialMembers<E = unknown>(members: NonStringIterable<E>): R;
 
   /**
    * Use `.toPartiallyContain` when checking if any array value matches the partial member.
    */
-  toPartiallyContain<E = unknown>(expected: E): R;
+  toPartiallyContain<E = unknown>(member: E): R;
 
   /**
    * Use `.toReject` when checking if a promise rejects.
@@ -359,27 +359,27 @@ export interface CustomMatchers<R, Mock> {
   /**
    * Use `.toSatisfy` when you want to use a custom matcher by supplying a predicate function or asymmetric matcher.
    */
-  toSatisfy<E = any>(expected: ((x: E) => boolean) | AsymmetricMatcher): R;
+  toSatisfy<E = any>(predicate: ((x: E) => boolean) | AsymmetricMatcher): R;
 
   /**
    * Use `.toSatisfyAll` when you want to use a custom matcher by supplying a predicate function or asymmetric matcher for all values in an array.
    */
-  toSatisfyAll<E = any>(expected: ((x: E) => boolean) | AsymmetricMatcher): R;
+  toSatisfyAll<E = any>(predicate: ((x: E) => boolean) | AsymmetricMatcher): R;
 
   /**
    * Use `.toSatisfyAny` when you want to use a custom matcher by supplying a predicate function or asymmetric matcher for any matching value in an array.
    */
-  toSatisfyAny<E = any>(expected: ((x: E) => boolean) | AsymmetricMatcher): R;
+  toSatisfyAny<E = any>(predicate: ((x: E) => boolean) | AsymmetricMatcher): R;
 
   /**
    * Use `.toStartWith` when checking if a `String` starts with a given `String` prefix.
    */
-  toStartWith(expected: string): R;
+  toStartWith(prefix: string): R;
 
   /**
    * Use `.toThrowSatisfying` when checking if a callback function throws an error that satisfies a predicate function or asymmetric matcher.
    */
-  toThrowSatisfying<E = any>(expected: ((error: E) => boolean) | AsymmetricMatcher): R;
+  toThrowSatisfying<E = any>(predicate: ((error: E) => boolean) | AsymmetricMatcher): R;
 
   /**
    * Use `.toThrowWithMessage` when checking if a callback function throws an error of a given type with a given error message.

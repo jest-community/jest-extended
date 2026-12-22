@@ -7,7 +7,7 @@ import { containsEntry, isObject } from 'src/utils';
 export function toContainAllEntries<E = unknown>(
   this: MatcherContext,
   actual: unknown,
-  expected: readonly (readonly [keyof E, E[keyof E]])[],
+  entries: readonly (readonly [keyof E, E[keyof E]])[],
 ): {
   pass: boolean;
   message: () => string;
@@ -20,8 +20,8 @@ export function toContainAllEntries<E = unknown>(
   if (isObject(actual)) {
     const keys = Object.keys(actual);
     const equals = (a: unknown, b: unknown) => this.equals(a, b, equalityTesters);
-    if (expected.length === keys.length && expected.every(entry => containsEntry(equals, actual, entry))) {
-      const expectedKeys = new Set(expected.map(([expectedKey]) => String(expectedKey)));
+    if (entries.length === keys.length && entries.every(entry => containsEntry(equals, actual, entry))) {
+      const expectedKeys = new Set(entries.map(([expectedKey]) => String(expectedKey)));
       pass = keys.every(key => expectedKeys.has(key));
     }
   }
@@ -33,13 +33,13 @@ export function toContainAllEntries<E = unknown>(
         ? matcherHint('.not.toContainAllEntries') +
           '\n\n' +
           'Expected object to not only contain all of the given entries:\n' +
-          `  ${printExpected(expected)}\n` +
+          `  ${printExpected(entries)}\n` +
           'Received:\n' +
           `  ${printReceived(actual)}`
         : matcherHint('.toContainAllEntries') +
           '\n\n' +
           'Expected object to only contain all of the given entries:\n' +
-          `  ${printExpected(expected)}\n` +
+          `  ${printExpected(entries)}\n` +
           'Received:\n' +
           `  ${printReceived(actual)}`,
   };

@@ -4,12 +4,7 @@ import { isJestMockOrSpy } from 'src/utils';
 /**
  * Use `.toHaveBeenCalledTimesWith` to check if a `Mock` was called a specific number of times with the expected arguments.
  */
-export function toHaveBeenCalledTimesWith(
-  this: MatcherContext,
-  received: unknown,
-  times: number,
-  ...expected: unknown[]
-) {
+export function toHaveBeenCalledTimesWith(this: MatcherContext, received: unknown, times: number, ...args: unknown[]) {
   const { printReceived, printExpected, printWithType, matcherHint } = this.utils;
 
   if (!isJestMockOrSpy(received)) {
@@ -37,7 +32,7 @@ export function toHaveBeenCalledTimesWith(
   }
 
   const equalityTesters = [...(this.customTesters ?? []), this.utils.iterableEquality];
-  const matchingCalls = received.mock.calls.filter(call => this.equals(expected, call, equalityTesters));
+  const matchingCalls = received.mock.calls.filter(call => this.equals(args, call, equalityTesters));
   const pass = matchingCalls.length === times;
 
   return {
@@ -47,13 +42,13 @@ export function toHaveBeenCalledTimesWith(
         ? matcherHint('.not.toHaveBeenCalledTimesWith', 'received', 'times, ...expected') +
           '\n\n' +
           `Expected mock function not to have been called ${printExpected(times)} times with:\n` +
-          `  ${printExpected(expected)}\n` +
+          `  ${printExpected(args)}\n` +
           'Received:\n' +
           `  ${printReceived(matchingCalls.length)} matching calls`
         : matcherHint('.toHaveBeenCalledTimesWith', 'received', 'times, ...expected') +
           '\n\n' +
           `Expected mock function to have been called ${printExpected(times)} times with:\n` +
-          `  ${printExpected(expected)}\n` +
+          `  ${printExpected(args)}\n` +
           'Received:\n' +
           `  ${printReceived(matchingCalls.length)} matching calls (${printReceived(received.mock.calls.length)} total calls)`,
     actual: received,

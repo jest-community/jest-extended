@@ -7,14 +7,14 @@ import { containsEntry, toArray } from 'src/utils';
 export function toIncludeAllPartialMembers<E = unknown>(
   this: MatcherContext,
   actual: unknown,
-  expected: NonStringIterable<E>,
+  members: NonStringIterable<E>,
 ) {
   const { printReceived, printExpected, matcherHint } = this.utils;
 
   const equalityTesters = [...(this.customTesters ?? []), this.utils.iterableEquality];
   const equals = (a: unknown, b: unknown) => this.equals(a, b, equalityTesters);
   const actualArray = toArray(actual);
-  const expectedArray = actualArray && toArray(expected);
+  const expectedArray = actualArray && toArray(members);
 
   const pass =
     actualArray != null &&
@@ -31,13 +31,13 @@ export function toIncludeAllPartialMembers<E = unknown>(
         ? matcherHint('.not.toIncludeAllPartialMembers') +
           '\n\n' +
           'Expected list to not have all of the following partial members:\n' +
-          `  ${printExpected(expected)}\n` +
+          `  ${printExpected(members)}\n` +
           'Received:\n' +
           `  ${printReceived(actual)}`
         : matcherHint('.toIncludeAllPartialMembers') +
           '\n\n' +
           'Expected list to have all of the following partial members:\n' +
-          `  ${printExpected(expected)}\n` +
+          `  ${printExpected(members)}\n` +
           'Received:\n' +
           `  ${printReceived(actual)}`,
   };

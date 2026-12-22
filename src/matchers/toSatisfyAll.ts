@@ -7,22 +7,22 @@ import { isAsymmetricMatcher } from 'src/utils';
 export function toSatisfyAll<E = any>(
   this: MatcherContext,
   actual: unknown,
-  expected: ((x: E) => boolean) | AsymmetricMatcher,
+  predicate: ((x: E) => boolean) | AsymmetricMatcher,
 ) {
   const { printReceived, printExpected, matcherHint } = this.utils;
 
-  if (typeof expected !== 'function' && !isAsymmetricMatcher(expected)) {
+  if (typeof predicate !== 'function' && !isAsymmetricMatcher(predicate)) {
     return {
       pass: false,
       message: () =>
         matcherHint('.toSatisfyAll') +
         '\n\n' +
-        `Expected predicate to be a function or asymmetric matcher but instead "${expected}" was found`,
+        `Expected predicate to be a function or asymmetric matcher but instead "${predicate}" was found`,
     };
   }
 
-  const predicate = typeof expected === 'function' ? expected : (item: E) => expected.asymmetricMatch(item);
-  const pass = Array.isArray(actual) && actual.every(predicate);
+  const matches = typeof predicate === 'function' ? predicate : (item: E) => predicate.asymmetricMatch(item);
+  const pass = Array.isArray(actual) && actual.every(matches);
 
   return {
     pass,
@@ -32,7 +32,7 @@ export function toSatisfyAll<E = any>(
           matcherHint('.not.toSatisfyAll') +
           '\n\n' +
           'Expected array to not satisfy predicate for all values:\n' +
-          `  ${printExpected(expected)}\n` +
+          `  ${printExpected(predicate)}\n` +
           'Received:\n' +
           `  ${printReceived(actual)}`
         );
@@ -40,7 +40,7 @@ export function toSatisfyAll<E = any>(
 
       let failedOnMessage = '';
       if (Array.isArray(actual)) {
-        const failedOn = actual.filter(item => !predicate(item));
+        const failedOn = actual.filter(item => !matches(item));
         failedOnMessage = `\nFailed on:\n  ${printReceived(failedOn.length === 1 ? failedOn[0] : failedOn)}`;
       }
 
@@ -48,7 +48,7 @@ export function toSatisfyAll<E = any>(
         matcherHint('.toSatisfyAll') +
         '\n\n' +
         'Expected array to satisfy predicate for all values:\n' +
-        `  ${printExpected(expected)}\n` +
+        `  ${printExpected(predicate)}\n` +
         'Received:\n' +
         `  ${printReceived(actual)}` +
         failedOnMessage

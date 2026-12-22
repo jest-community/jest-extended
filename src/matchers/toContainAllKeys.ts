@@ -7,23 +7,23 @@ import { contains, isObject } from 'src/utils';
 export function toContainAllKeys<E = unknown>(
   this: MatcherContext,
   actual: unknown,
-  expected: readonly (keyof E | string)[],
+  keys: readonly (keyof E | string)[],
 ) {
   const { printExpected, printReceived, matcherHint } = this.utils;
 
   let pass = false;
   let objectKeys: string[] | undefined;
   if (isObject(actual)) {
-    const keys = Object.keys(actual);
-    objectKeys = keys;
-    if (keys.length === expected.length) {
-      if (!this.customTesters?.length && expected.every(key => typeof key === 'string')) {
-        const expectedSet = new Set(expected);
-        pass = expectedSet.size === keys.length && keys.every(key => expectedSet.has(key));
+    const actualKeys = Object.keys(actual);
+    objectKeys = actualKeys;
+    if (actualKeys.length === keys.length) {
+      if (!this.customTesters?.length && keys.every(key => typeof key === 'string')) {
+        const expectedSet = new Set(keys);
+        pass = expectedSet.size === actualKeys.length && actualKeys.every(key => expectedSet.has(key));
       } else {
         pass =
-          expected.every(key => contains((a, b) => this.equals(a, b, this.customTesters), keys, key)) &&
-          keys.every(objectKey => expected.some(key => this.equals(objectKey, key, this.customTesters)));
+          keys.every(key => contains((a, b) => this.equals(a, b, this.customTesters), actualKeys, key)) &&
+          actualKeys.every(objectKey => keys.some(key => this.equals(objectKey, key, this.customTesters)));
       }
     }
   }
@@ -36,13 +36,13 @@ export function toContainAllKeys<E = unknown>(
         ? matcherHint('.not.toContainAllKeys') +
             '\n\n' +
             'Expected object to not contain all keys:\n' +
-            `  ${printExpected(expected)}\n` +
+            `  ${printExpected(keys)}\n` +
             'Received:\n' +
             `  ${printReceived(received)}`
         : matcherHint('.toContainAllKeys') +
             '\n\n' +
             'Expected object to contain all keys:\n' +
-            `  ${printExpected(expected)}\n` +
+            `  ${printExpected(keys)}\n` +
             'Received:\n' +
             `  ${printReceived(received)}`;
     },

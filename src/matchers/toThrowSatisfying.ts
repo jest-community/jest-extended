@@ -7,7 +7,7 @@ import { isAsymmetricMatcher } from 'src/utils';
 export function toThrowSatisfying<E = any>(
   this: MatcherContext,
   callbackOrPromiseReturn: () => void,
-  expected: ((error: E) => boolean) | AsymmetricMatcher,
+  predicate: ((error: E) => boolean) | AsymmetricMatcher,
 ) {
   const { matcherHint, printExpected, printReceived } = this.utils;
   // See https://github.com/facebook/jest/pull/7621#issue-244312550
@@ -23,13 +23,13 @@ export function toThrowSatisfying<E = any>(
     };
   }
 
-  if (typeof expected !== 'function' && !isAsymmetricMatcher(expected)) {
+  if (typeof predicate !== 'function' && !isAsymmetricMatcher(predicate)) {
     return {
       pass: false,
       message: () =>
         matcherHint('.toThrowSatisfying', 'function', 'predicate') +
         '\n\n' +
-        `Expected predicate to be a function or asymmetric matcher but instead "${expected}" was found`,
+        `Expected predicate to be a function or asymmetric matcher but instead "${predicate}" was found`,
     };
   }
 
@@ -59,7 +59,7 @@ export function toThrowSatisfying<E = any>(
     };
   }
 
-  const pass = Boolean(typeof expected === 'function' ? expected(thrown as E) : expected.asymmetricMatch(thrown));
+  const pass = Boolean(typeof predicate === 'function' ? predicate(thrown as E) : predicate.asymmetricMatch(thrown));
 
   return {
     pass,
@@ -68,13 +68,13 @@ export function toThrowSatisfying<E = any>(
         ? matcherHint('.not.toThrowSatisfying', 'function', 'predicate') +
           '\n\n' +
           'Expected thrown error to not satisfy:\n' +
-          `  ${printExpected(expected)}\n` +
+          `  ${printExpected(predicate)}\n` +
           'Thrown:\n' +
           `  ${printReceived(thrown)}`
         : matcherHint('.toThrowSatisfying', 'function', 'predicate') +
           '\n\n' +
           'Expected thrown error to satisfy:\n' +
-          `  ${printExpected(expected)}\n` +
+          `  ${printExpected(predicate)}\n` +
           'Thrown:\n' +
           `  ${printReceived(thrown)}`,
   };

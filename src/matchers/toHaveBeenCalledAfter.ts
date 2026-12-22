@@ -7,7 +7,7 @@ import { isJestMockOrSpy } from 'src/utils';
 export function toHaveBeenCalledAfter(
   this: MatcherContext,
   actual: unknown,
-  expected: JestMockOrSpy,
+  mock: JestMockOrSpy,
   failIfNoFirstInvocation: boolean = true,
 ) {
   const { printReceived, printExpected, matcherHint } = this.utils;
@@ -16,15 +16,15 @@ export function toHaveBeenCalledAfter(
     return { pass: false, message: mockCheckFailMessage(this.utils, actual, true) };
   }
 
-  if (!isJestMockOrSpy(expected)) {
-    return { pass: false, message: mockCheckFailMessage(this.utils, expected, false) };
+  if (!isJestMockOrSpy(mock)) {
+    return { pass: false, message: mockCheckFailMessage(this.utils, mock, false) };
   }
 
   let pass = false;
   let firstInvocationCallOrder = null;
   let secondInvocationCallOrder = null;
   firstInvocationCallOrder = actual.mock.invocationCallOrder;
-  secondInvocationCallOrder = expected.mock.invocationCallOrder;
+  secondInvocationCallOrder = mock.mock.invocationCallOrder;
   pass = predicate(firstInvocationCallOrder, secondInvocationCallOrder, failIfNoFirstInvocation);
 
   return {
