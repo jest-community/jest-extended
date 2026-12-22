@@ -127,21 +127,35 @@ interface MatchStep {
  * match of a later one. Returns the indices of the expected items left without a match and,
  * for each actual item, the index of the expected item it was paired with (or -1).
  */
-export const matchMembers = (
-  expected: readonly unknown[],
-  actual: readonly unknown[],
-  isMatch: (expectedItem: unknown, actualItem: unknown) => boolean,
+export const matchMembers = <E = unknown, A = unknown>(
+  expected: readonly E[],
+  actual: readonly A[],
+  isMatch: (expectedItem: E, actualItem: A) => boolean,
   stopOnFirstMissing: boolean,
 ) => {
   const pairedExpected = new Int32Array(actual.length).fill(-1);
   const missing: number[] = [];
 
   const pair = (expectedIndex: number) => {
+    const expectedItem = expected[expectedIndex]!;
+    for (let actualIndex = 0; actualIndex < actual.length; actualIndex++) {
+      if (pairedExpected[actualIndex] === -1 && isMatch(expectedItem, actual[actualIndex]!)) {
+        pairedExpected[actualIndex] = expectedIndex;
+        return true;
+      }
+    }
+
     const visited = new Uint8Array(actual.length);
     const queue: MatchStep[] = [{ expectedIndex, actualIndex: -1 }];
     for (const step of queue) {
-      for (const [actualIndex, owner] of pairedExpected.entries()) {
-        if (visited[actualIndex] || !isMatch(expected[step.expectedIndex], actual[actualIndex])) {
+      const stepExpected = expected[step.expectedIndex]!;
+      for (let actualIndex = 0; actualIndex < actual.length; actualIndex++) {
+        const owner = pairedExpected[actualIndex]!;
+        if (
+          visited[actualIndex] ||
+          (step.actualIndex === -1 && owner === -1) ||
+          !isMatch(stepExpected, actual[actualIndex]!)
+        ) {
           continue;
         }
         visited[actualIndex] = 1;

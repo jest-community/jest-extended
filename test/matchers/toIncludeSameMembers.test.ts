@@ -53,6 +53,18 @@ describe('.toIncludeSameMembers', () => {
   test('passes when a looser expected member comes before a stricter one', () => {
     expect([1, 'a']).toIncludeSameMembers([expect.anything(), 1]);
     expect([{ a: 1, b: 2 }, { a: 1 }]).toIncludeSameMembers([expect.objectContaining({ a: 1 }), { a: 1, b: 2 }]);
+    expect([{ a: 1, b: 2 }, { b: 2, c: 3 }, { a: 1 }]).toIncludeSameMembers([
+      expect.objectContaining({ a: 1 }),
+      expect.objectContaining({ b: 2 }),
+      { b: 2, c: 3 },
+    ]);
+  });
+
+  test('fails when re-pairing cannot satisfy all expected members', () => {
+    expect([1, 'a']).not.toIncludeSameMembers([expect.any(Number), 1]);
+    expect(() => expect([1, 'a', 'b']).toIncludeSameMembers([expect.anything(), 1, 'c'])).toThrow(
+      /- Missing[\s\S]*\+ Extra[\s\S]*-\s+"c"[\s\S]*\+\s+"b"/,
+    );
   });
 
   test('fails when the arrays are not equal in length', () => {

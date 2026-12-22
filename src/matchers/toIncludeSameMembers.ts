@@ -9,9 +9,15 @@ const findMemberDiff = (
   stopOnFirstMissing: boolean,
 ) => {
   const { missing, pairedExpected } = matchMembers(expected, actual, equals, stopOnFirstMissing);
+  const extra: unknown[] = [];
+  for (let index = 0; index < actual.length; index++) {
+    if (pairedExpected[index] === -1) {
+      extra.push(actual[index]);
+    }
+  }
   return {
     missing: missing.map(index => expected[index]),
-    extra: actual.filter((_, index) => pairedExpected[index] === -1),
+    extra,
   };
 };
 

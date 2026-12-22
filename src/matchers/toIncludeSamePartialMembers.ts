@@ -44,7 +44,7 @@ const predicate = (equals: (a: unknown, b: unknown) => boolean, actual: unknown,
   }
 
   const expectedEntries = expectedArray.map(expectedPartial => Object.entries(expectedPartial as object));
-  const isPartialMatch = (entries: unknown, value: unknown) =>
-    (entries as [string, unknown][]).every(entry => containsEntry(equals, value, entry));
+  const isPartialMatch = (entries: [string, unknown][], value: unknown) =>
+    entries.every(entry => containsEntry(equals, value, entry));
   return matchMembers(expectedEntries, actualArray, isPartialMatch, true).missing.length === 0;
 };

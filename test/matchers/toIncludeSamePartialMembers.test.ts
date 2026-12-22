@@ -19,6 +19,15 @@ describe('.toIncludeSamePartialMembers', () => {
 
   test('passes when a looser partial member comes before a stricter one', () => {
     expect([{ a: 1, b: 2 }, { a: 1 }]).toIncludeSamePartialMembers([{ a: 1 }, { a: 1, b: 2 }]);
+    expect([{ a: 1, b: 2 }, { b: 2, c: 3 }, { a: 1 }]).toIncludeSamePartialMembers([
+      { a: 1 },
+      { b: 2 },
+      { b: 2, c: 3 },
+    ]);
+  });
+
+  test('fails when re-pairing cannot satisfy all partial members', () => {
+    expect([{ a: 1, b: 2 }, { c: 3 }]).not.toIncludeSamePartialMembers([{ a: 1 }, { a: 1, b: 2 }]);
   });
 
   test('passes for non-string iterables', () => {
