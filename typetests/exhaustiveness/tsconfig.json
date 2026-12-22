@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "target": "es2022",
+    "module": "CommonJS",
+    "types": ["jest", "node"],
+    "esModuleInterop": true,
+    "strict": true,
+    "noEmit": true,
+    "paths": {
+      "src/*": ["../../src/*"]
+    }
+  },
+  "include": ["./**/*.ts"]
+}
