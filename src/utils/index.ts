@@ -31,7 +31,7 @@ export const toArray = (value: unknown): readonly unknown[] | undefined => {
   if (
     value != null &&
     typeof value !== 'string' &&
-    !(value instanceof String) &&
+    !isBoxedString(value) &&
     typeof (value as Iterable<unknown>)[Symbol.iterator] === 'function'
   ) {
     return Array.from(value as Iterable<unknown>);
@@ -57,6 +57,81 @@ export const isDate = (value: unknown): value is Date => {
   } catch {
     return false;
   }
+};
+
+export const isBoxedString = (value: unknown): boolean => {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+  try {
+    String.prototype.valueOf.call(value);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+export const isBoxedBoolean = (value: unknown): boolean => {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+  try {
+    Boolean.prototype.valueOf.call(value);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+const getRegExpSource = Object.getOwnPropertyDescriptor(RegExp.prototype, 'source')!.get!;
+
+export const isRegExp = (value: unknown): value is RegExp => {
+  if (typeof value !== 'object' || value === null || value === RegExp.prototype) {
+    return false;
+  }
+  try {
+    getRegExpSource.call(value);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+export const isError = (value: unknown): value is Error =>
+  value instanceof Error || Object.prototype.toString.call(value) === '[object Error]';
+
+const BUILTIN_ERROR_CONSTRUCTORS = new Set<unknown>([
+  Error,
+  EvalError,
+  RangeError,
+  ReferenceError,
+  SyntaxError,
+  TypeError,
+  URIError,
+  AggregateError,
+]);
+
+export type ErrorConstructorLike =
+  (new (...args: any[]) => any) | (abstract new (...args: any[]) => any) | ((...args: any[]) => any);
+
+export const isInstanceOfError = (thrown: unknown, expected: ErrorConstructorLike): boolean => {
+  if (thrown instanceof expected) {
+    return true;
+  }
+  if (!isError(thrown) || !BUILTIN_ERROR_CONSTRUCTORS.has(expected)) {
+    return false;
+  }
+  if (expected === Error) {
+    return true;
+  }
+  let proto = Object.getPrototypeOf(thrown);
+  while (proto !== null) {
+    if (proto.constructor?.name === expected.name) {
+      return true;
+    }
+    proto = Object.getPrototypeOf(proto);
+  }
+  return false;
 };
 
 export const determinePropertyMessage = (actual: any, property: any, message = 'Not Accessible') => {

@@ -1,3 +1,4 @@
+import { runInNewContext } from 'vm';
 import { matcherHint, printExpected, printReceived } from 'jest-matcher-utils';
 import * as matcher from 'src/matchers/toThrowWithMessage';
 import type { MatcherContext } from 'src/utils';
@@ -118,6 +119,16 @@ describe('.toThrowWithMessage', () => {
     const { pass, message } = toThrowWithMessage.call(context, callback, TypeError, /Expected message/);
     expect(pass).toBe(true);
     expect(message()).toMatchSnapshot();
+  });
+
+  test('passes when given a cross-realm Error and cross-realm RegExp', () => {
+    const callback = () => {
+      throw runInNewContext("new TypeError('Expected message')");
+    };
+    expect(callback).toThrowWithMessage(TypeError, 'Expected message');
+    expect(callback).toThrowWithMessage(Error, 'Expected message');
+    expect(callback).toThrowWithMessage(TypeError, runInNewContext('/Expected message/'));
+    expect(callback).not.toThrowWithMessage(RangeError, 'Expected message');
   });
 
   test.each([/boom/g, /boom/y])('matches %s independently of its lastIndex', pattern => {

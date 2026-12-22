@@ -1,4 +1,5 @@
 import type { MatcherContext } from 'src/utils';
+import { isBoxedBoolean } from 'src/utils';
 
 /**
  * Use `.toBeBoolean` when checking if a value is a `Boolean`.
@@ -6,7 +7,7 @@ import type { MatcherContext } from 'src/utils';
 export function toBeBoolean(this: MatcherContext, actual: unknown) {
   const { matcherHint, printReceived } = this.utils;
 
-  const pass = typeof actual === 'boolean' || actual instanceof Boolean;
+  const pass = typeof actual === 'boolean' || isBoxedBoolean(actual);
 
   return {
     pass,
