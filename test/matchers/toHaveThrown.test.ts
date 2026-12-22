@@ -106,6 +106,33 @@ describe('.toHaveThrown', () => {
     expect(mock).toHaveThrown(/code \d+/);
   });
 
+  test.each([/boom/g, /boom/y])('can reuse %s without changing its lastIndex', pattern => {
+    const mock = jest.fn(() => {
+      throw new Error('boom');
+    });
+    invokeSafely(mock);
+
+    expect(mock).toHaveThrown(pattern);
+    expect(mock).toHaveThrown(pattern);
+    expect(pattern.lastIndex).toBe(0);
+  });
+
+  test('restores lastIndex when a custom exec throws', () => {
+    const mock = jest.fn(() => {
+      throw new Error('boom');
+    });
+    invokeSafely(mock);
+    const pattern = /boom/g;
+    pattern.lastIndex = 2;
+    pattern.exec = () => {
+      pattern.lastIndex = 4;
+      throw new Error('pattern failed');
+    };
+
+    expect(() => expect(mock).toHaveThrown(pattern)).toThrow('pattern failed');
+    expect(pattern.lastIndex).toBe(2);
+  });
+
   test('passes when matching by Error instance with and without cause', () => {
     const mock = jest.fn(() => {
       throw new TypeError('invalid');

@@ -1,8 +1,9 @@
 import type { MatcherContext, MatcherUtils } from 'src/utils';
+import { testMessage } from 'src/utils';
 
 const predicate = (error: any, type: any, message: any) => {
   if (message instanceof RegExp) {
-    return error && error instanceof type && message.test(error.message);
+    return error && error instanceof type && testMessage(message, error.message);
   }
   return error && error instanceof type && error.message === message;
 };

@@ -84,6 +84,22 @@ export const isJestMockOrSpy = (value: unknown): value is JestMockOrSpy => {
 export const isObject = (value: unknown): value is Record<PropertyKey, unknown> =>
   Object.prototype.toString.call(value) === '[object Object]';
 
+export const testMessage = (pattern: RegExp, message: string) => {
+  const stateful = pattern.global || pattern.sticky;
+  if (!stateful || Object.getOwnPropertyDescriptor(pattern, 'lastIndex')?.writable === false) {
+    return pattern.test(message);
+  }
+
+  // Each message is independent, even when the caller reuses a stateful pattern.
+  const { lastIndex } = pattern;
+  pattern.lastIndex = 0;
+  try {
+    return pattern.test(message);
+  } finally {
+    pattern.lastIndex = lastIndex;
+  }
+};
+
 export const containsEntry = (
   equals: (a: unknown, b: unknown) => boolean,
   obj: any,

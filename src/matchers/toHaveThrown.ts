@@ -1,5 +1,5 @@
 import type { MatcherContext } from 'src/utils';
-import { isJestMockOrSpy } from 'src/utils';
+import { isJestMockOrSpy, testMessage } from 'src/utils';
 
 const getErrorMessage = (value: unknown): string => {
   if (value !== null && value !== undefined && typeof (value as { message?: unknown }).message === 'string') {
@@ -21,7 +21,7 @@ const matchesExpected = (
     return getErrorMessage(thrown).includes(expected);
   }
   if (expected instanceof RegExp) {
-    return expected.test(getErrorMessage(thrown));
+    return testMessage(expected, getErrorMessage(thrown));
   }
   if (expected instanceof Error) {
     return (

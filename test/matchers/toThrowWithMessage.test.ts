@@ -120,6 +120,27 @@ describe('.toThrowWithMessage', () => {
     expect(message()).toMatchSnapshot();
   });
 
+  test.each([/boom/g, /boom/y])('matches %s independently of its lastIndex', pattern => {
+    const callback = () => {
+      throw new TypeError('boom');
+    };
+    pattern.lastIndex = 2;
+
+    expect(callback).toThrowWithMessage(TypeError, pattern);
+    expect(pattern.lastIndex).toBe(2);
+  });
+
+  test('calls a custom test even when lastIndex is read-only', () => {
+    const callback = () => {
+      throw new TypeError('boom');
+    };
+    const pattern = /ignored/g;
+    pattern.test = message => message === 'boom';
+    Object.freeze(pattern);
+
+    expect(callback).toThrowWithMessage(TypeError, pattern);
+  });
+
   test('passes with an unconstructable error given a string message', () => {
     const callback = () => {
       throw new UnconstructableError(42);
