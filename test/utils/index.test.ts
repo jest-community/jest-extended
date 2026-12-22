@@ -1,10 +1,16 @@
+import { runInNewContext } from 'vm';
 import {
   areAllPrimitives,
   contains,
   containsEntry,
   determinePropertyMessage,
+  isBoxedBoolean,
+  isBoxedString,
+  isError,
+  isInstanceOfError,
   isJestMockOrSpy,
   isObject,
+  isRegExp,
   toArray,
   toSameValueKey,
 } from 'src/utils';
@@ -143,6 +149,7 @@ describe('Utils', () => {
       expect(toArray('')).toBeUndefined();
       expect(toArray('abc')).toBeUndefined();
       expect(toArray(new String('abc'))).toBeUndefined();
+      expect(toArray(runInNewContext("new String('abc')"))).toBeUndefined();
     });
 
     test('returns undefined for non-iterables', () => {
@@ -213,6 +220,93 @@ describe('Utils', () => {
       expect(areAllPrimitives([1, new String('a')])).toBe(false);
       expect(areAllPrimitives([1, new Number(1)])).toBe(false);
       expect(areAllPrimitives([1, expect.any(Number)])).toBe(false);
+    });
+  });
+
+  describe('.isBoxedString', () => {
+    test('returns true for same-realm and cross-realm boxed strings', () => {
+      expect(isBoxedString(new String('abc'))).toBe(true);
+      expect(isBoxedString(runInNewContext("new String('abc')"))).toBe(true);
+    });
+
+    test('returns false for primitives and non-String objects', () => {
+      expect(isBoxedString('abc')).toBe(false);
+      expect(isBoxedString(null)).toBe(false);
+      expect(isBoxedString(undefined)).toBe(false);
+      expect(isBoxedString({})).toBe(false);
+      expect(isBoxedString(Object.create(String.prototype))).toBe(false);
+      expect(isBoxedString({ [Symbol.toStringTag]: 'String' })).toBe(false);
+    });
+  });
+
+  describe('.isBoxedBoolean', () => {
+    test('returns true for same-realm and cross-realm boxed booleans', () => {
+      expect(isBoxedBoolean(new Boolean(true))).toBe(true);
+      expect(isBoxedBoolean(runInNewContext('new Boolean(false)'))).toBe(true);
+    });
+
+    test('returns false for primitives and non-Boolean objects', () => {
+      expect(isBoxedBoolean(true)).toBe(false);
+      expect(isBoxedBoolean(null)).toBe(false);
+      expect(isBoxedBoolean(undefined)).toBe(false);
+      expect(isBoxedBoolean({})).toBe(false);
+      expect(isBoxedBoolean(Object.create(Boolean.prototype))).toBe(false);
+      expect(isBoxedBoolean({ [Symbol.toStringTag]: 'Boolean' })).toBe(false);
+    });
+  });
+
+  describe('.isRegExp', () => {
+    test('returns true for same-realm and cross-realm RegExps', () => {
+      expect(isRegExp(/abc/)).toBe(true);
+      expect(isRegExp(runInNewContext('/abc/g'))).toBe(true);
+    });
+
+    test('returns false for primitives, RegExp.prototype, and non-RegExp objects', () => {
+      expect(isRegExp('abc')).toBe(false);
+      expect(isRegExp(null)).toBe(false);
+      expect(isRegExp(undefined)).toBe(false);
+      expect(isRegExp(RegExp.prototype)).toBe(false);
+      expect(isRegExp(Object.create(RegExp.prototype))).toBe(false);
+      expect(isRegExp({ [Symbol.toStringTag]: 'RegExp' })).toBe(false);
+    });
+  });
+
+  describe('.isError', () => {
+    test('returns true for same-realm and cross-realm Errors', () => {
+      expect(isError(new Error('boom'))).toBe(true);
+      expect(isError(runInNewContext("new TypeError('boom')"))).toBe(true);
+    });
+
+    test('returns false for non-Errors', () => {
+      expect(isError(null)).toBe(false);
+      expect(isError('boom')).toBe(false);
+      expect(isError({})).toBe(false);
+    });
+  });
+
+  describe('.isInstanceOfError', () => {
+    test('matches same-realm and cross-realm built-in Errors and subclasses', () => {
+      const crossTypeError = runInNewContext("new TypeError('boom')");
+      const crossSubTypeError = runInNewContext("class SubTypeError extends TypeError {}; new SubTypeError('boom')");
+      expect(isInstanceOfError(new TypeError('boom'), TypeError)).toBe(true);
+      expect(isInstanceOfError(crossTypeError, TypeError)).toBe(true);
+      expect(isInstanceOfError(crossTypeError, Error)).toBe(true);
+      expect(isInstanceOfError(crossSubTypeError, TypeError)).toBe(true);
+      expect(isInstanceOfError(crossSubTypeError, Error)).toBe(true);
+    });
+
+    test('returns false for mismatched error types, non-errors, and cross-realm custom classes', () => {
+      class CustomError extends Error {}
+      const crossCustom = runInNewContext("class CustomError extends Error {}; new CustomError('boom')");
+      const crossRangeError = runInNewContext("new RangeError('boom')");
+      const noCtorProto = Object.create(null);
+      const weirdCrossError = runInNewContext("new Error('boom')");
+      Object.setPrototypeOf(weirdCrossError, noCtorProto);
+
+      expect(isInstanceOfError(crossRangeError, TypeError)).toBe(false);
+      expect(isInstanceOfError(crossCustom, CustomError)).toBe(false);
+      expect(isInstanceOfError('not an error', Error)).toBe(false);
+      expect(isInstanceOfError(weirdCrossError, TypeError)).toBe(false);
     });
   });
 });

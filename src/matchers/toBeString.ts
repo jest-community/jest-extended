@@ -1,4 +1,5 @@
 import type { MatcherContext } from 'src/utils';
+import { isBoxedString } from 'src/utils';
 
 /**
  * Use `.toBeString` when checking if a value is a `String`.
@@ -6,7 +7,7 @@ import type { MatcherContext } from 'src/utils';
 export function toBeString(this: MatcherContext, expected: unknown) {
   const { printReceived, printExpected, matcherHint } = this.utils;
 
-  const pass = typeof expected === 'string' || expected instanceof String;
+  const pass = typeof expected === 'string' || isBoxedString(expected);
 
   return {
     pass,

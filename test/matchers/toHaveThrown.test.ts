@@ -1,3 +1,4 @@
+import { runInNewContext } from 'vm';
 import * as matcher from 'src/matchers/toHaveThrown';
 
 expect.extend(matcher);
@@ -82,6 +83,20 @@ describe('.toHaveThrown', () => {
 
     expect(mock).toHaveThrown(CustomError);
     expect(mock).toHaveThrown(Error);
+  });
+
+  test('passes when matching a cross-realm Error by constructor, instance, or RegExp', () => {
+    const mock = jest.fn(() => {
+      throw runInNewContext("new TypeError('cross-realm failure')");
+    });
+    invokeSafely(mock);
+
+    expect(mock).toHaveThrown(TypeError);
+    expect(mock).toHaveThrown(Error);
+    expect(mock).toHaveThrown(new TypeError('cross-realm failure'));
+    expect(mock).toHaveThrown(new Error('cross-realm failure'));
+    expect(mock).toHaveThrown(runInNewContext('/cross-realm/'));
+    expect(mock).not.toHaveThrown(RangeError);
   });
 
   test('passes when matching by string substring', () => {

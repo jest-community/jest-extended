@@ -1,5 +1,5 @@
-import type { MatcherContext } from 'src/utils';
-import { isJestMockOrSpy, testMessage } from 'src/utils';
+import type { ErrorConstructorLike, MatcherContext } from 'src/utils';
+import { isError, isInstanceOfError, isJestMockOrSpy, isRegExp, testMessage } from 'src/utils';
 
 const getErrorMessage = (value: unknown): string => {
   if (value !== null && value !== undefined && typeof (value as { message?: unknown }).message === 'string') {
@@ -15,17 +15,17 @@ const matchesExpected = (
   equalityTesters: unknown[],
 ): boolean => {
   if (typeof expected === 'function') {
-    return thrown instanceof expected;
+    return isInstanceOfError(thrown, expected as ErrorConstructorLike);
   }
   if (typeof expected === 'string') {
     return getErrorMessage(thrown).includes(expected);
   }
-  if (expected instanceof RegExp) {
+  if (isRegExp(expected)) {
     return testMessage(expected, getErrorMessage(thrown));
   }
-  if (expected instanceof Error) {
+  if (isError(expected)) {
     return (
-      thrown instanceof expected.constructor &&
+      isInstanceOfError(thrown, expected.constructor as ErrorConstructorLike) &&
       (thrown as Error).message === expected.message &&
       (!('cause' in expected) || equals((thrown as Error).cause, expected.cause, equalityTesters))
     );
