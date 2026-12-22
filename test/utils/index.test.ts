@@ -6,7 +6,7 @@ import {
   isJestMockOrSpy,
   isObject,
   toArray,
-  toPrimitiveKey,
+  toSameValueKey,
 } from 'src/utils';
 
 let equals;
@@ -154,7 +154,6 @@ describe('Utils', () => {
     });
   });
 
-<<<<<<< HEAD
   describe('.isObject', () => {
     class Custom {}
 
@@ -178,24 +177,26 @@ describe('Utils', () => {
       new Error('err'),
     ])('returns false for non-object or built-in type: %p', val => {
       expect(isObject(val)).toBe(false);
-=======
-  describe('.toPrimitiveKey', () => {
+    });
+  });
+
+  describe('.toSameValueKey', () => {
     test('maps -0 to a distinct key from +0', () => {
-      expect(toPrimitiveKey(-0)).not.toBe(toPrimitiveKey(0));
-      expect(toPrimitiveKey(-0)).toBe(toPrimitiveKey(-0));
+      expect(toSameValueKey(-0)).not.toBe(toSameValueKey(0));
+      expect(toSameValueKey(-0)).toBe(toSameValueKey(-0));
     });
 
     test('returns other primitive values unchanged', () => {
       const sym = Symbol('test');
-      expect(toPrimitiveKey(0)).toBe(0);
-      expect(toPrimitiveKey(1)).toBe(1);
-      expect(toPrimitiveKey(NaN)).toBeNaN();
-      expect(toPrimitiveKey('abc')).toBe('abc');
-      expect(toPrimitiveKey(true)).toBe(true);
-      expect(toPrimitiveKey(null)).toBeNull();
-      expect(toPrimitiveKey(undefined)).toBeUndefined();
-      expect(toPrimitiveKey(1n)).toBe(1n);
-      expect(toPrimitiveKey(sym)).toBe(sym);
+      expect(toSameValueKey(0)).toBe(0);
+      expect(toSameValueKey(1)).toBe(1);
+      expect(toSameValueKey(NaN)).toBeNaN();
+      expect(toSameValueKey('abc')).toBe('abc');
+      expect(toSameValueKey(true)).toBe(true);
+      expect(toSameValueKey(null)).toBeNull();
+      expect(toSameValueKey(undefined)).toBeUndefined();
+      expect(toSameValueKey(1n)).toBe(1n);
+      expect(toSameValueKey(sym)).toBe(sym);
     });
   });
 
@@ -212,7 +213,6 @@ describe('Utils', () => {
       expect(areAllPrimitives([1, new String('a')])).toBe(false);
       expect(areAllPrimitives([1, new Number(1)])).toBe(false);
       expect(areAllPrimitives([1, expect.any(Number)])).toBe(false);
->>>>>>> 4449b54 (perf: add primitive Set/Map fast path to value and member matchers)
     });
   });
 });

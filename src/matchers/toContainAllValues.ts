@@ -1,5 +1,5 @@
 import type { MatcherContext } from 'src/utils';
-import { areAllPrimitives, isObject, toPrimitiveKey } from 'src/utils';
+import { areAllPrimitives, isObject, toSameValueKey } from 'src/utils';
 
 /**
  * Use `.toContainAllValues` when checking if an object only contains all of the provided values.
@@ -16,11 +16,11 @@ export function toContainAllValues<E = unknown>(this: MatcherContext, actual: un
       if (customTesters.length === 0 && areAllPrimitives(objectValues) && areAllPrimitives(values)) {
         const counts = new Map<unknown, number>();
         for (const value of objectValues) {
-          const key = toPrimitiveKey(value);
+          const key = toSameValueKey(value);
           counts.set(key, (counts.get(key) ?? 0) + 1);
         }
         pass = values.every(expectedValue => {
-          const key = toPrimitiveKey(expectedValue);
+          const key = toSameValueKey(expectedValue);
           const count = counts.get(key) ?? 0;
           if (count === 0) {
             return false;

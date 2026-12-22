@@ -108,7 +108,8 @@ export const containsEntry = (
 
 const NEGATIVE_ZERO = Symbol('negativeZero');
 
-export const toPrimitiveKey = (value: unknown) => (Object.is(value, -0) ? NEGATIVE_ZERO : value);
+// Set and Map treat signed zeros as one key, while SameValue equality distinguishes them.
+export const toSameValueKey = (value: unknown) => (Object.is(value, -0) ? NEGATIVE_ZERO : value);
 
 export const areAllPrimitives = (values: readonly unknown[]) =>
   values.every(v => v === null || (typeof v !== 'object' && typeof v !== 'function'));

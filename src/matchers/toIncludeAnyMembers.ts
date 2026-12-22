@@ -1,5 +1,5 @@
 import type { MatcherContext, NonStringIterable } from 'src/utils';
-import { areAllPrimitives, contains, toArray, toPrimitiveKey } from 'src/utils';
+import { areAllPrimitives, contains, toArray, toSameValueKey } from 'src/utils';
 
 /**
  * Use `.toIncludeAnyMembers` when checking if an `Array` or non-string `Iterable` contains any of the members of a given set.
@@ -14,8 +14,8 @@ export function toIncludeAnyMembers<E = unknown>(this: MatcherContext, actual: u
   let pass = false;
   if (actualArray != null && expectedArray != null) {
     if (customTesters.length === 0 && areAllPrimitives(actualArray) && areAllPrimitives(expectedArray)) {
-      const actualSet = new Set(actualArray.map(toPrimitiveKey));
-      pass = expectedArray.some(member => actualSet.has(toPrimitiveKey(member)));
+      const actualSet = new Set(actualArray.map(toSameValueKey));
+      pass = expectedArray.some(member => actualSet.has(toSameValueKey(member)));
     } else {
       const equalityTesters = [...customTesters, this.utils.iterableEquality];
       const equals = (a: unknown, b: unknown) => this.equals(a, b, equalityTesters);
