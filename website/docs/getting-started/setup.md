@@ -23,7 +23,7 @@ Or create a setup script with the following:
 
 ```javascript title="testSetup.js"
 // add all jest-extended matchers
-import * as matchers from 'jest-extended';
+import matchers from 'jest-extended';
 expect.extend(matchers);
 
 // or just add specific matchers
@@ -47,9 +47,27 @@ To automatically extend `expect` with all matchers, you can use
 }
 ```
 
-## Use with `@jest/globals`
+## Use with `@jest/globals` (ESM / `injectGlobals: false`)
 
-On Jest 28 and newer, importing `jest-extended` makes the matcher types available on the imported `expect`.
+To automatically extend `expect` from `@jest/globals` with all matchers (for example, in Jest ESM mode or when `injectGlobals: false`), use the `jest-extended/jest-globals` entry point:
+
+```javascript title="jest.config.mjs"
+/** @type {import('jest').Config} */
+const config = {
+  ///...
+  injectGlobals: false,
+  setupFilesAfterEnv: ['jest-extended/jest-globals'],
+  ///...
+};
+```
+
+On Jest 28 and newer, importing `jest-extended/jest-globals` in a TypeScript setup file (or a `.d.ts` file included by your `tsconfig.json`) makes the matcher types available on the imported `expect` without declaring a global `jest` namespace:
+
+```typescript title="testSetup.ts"
+import 'jest-extended/jest-globals';
+```
+
+Or register matchers manually:
 
 ```typescript title="testSetup.ts"
 import { expect } from '@jest/globals';

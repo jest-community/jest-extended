@@ -10,6 +10,8 @@
     "types/matchers.d.ts",
     "all.js",
     "all.d.ts",
+    "jest-globals.js",
+    "jest-globals.d.ts",
     "vitest.js",
     "vitest.d.ts",
     "vitest.d.mts"
