@@ -49,6 +49,7 @@ describe('global jest.Matchers', () => {
     expectType(expect(Symbol()).toBeSymbol()).type.toBe<void>();
     expectType(expect(() => {}).toChangeBy(() => 1)).type.toBe<void>();
     expectType(expect(() => {}).toChangeBy(() => 1, 2)).type.toBe<void>();
+    expectType(expect(() => {}).toChangeBy(() => 1n)).type.toBe<void>();
     expectType(expect(() => {}).toChangeBy(() => 1n, 2n)).type.toBe<void>();
   });
 
