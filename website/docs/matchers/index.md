@@ -61,6 +61,7 @@ sidebar_position: 1
 ## [Number](/docs/matchers/number)
 
 - [.toBeNumber()](/docs/matchers/number/#tobenumber)
+- [.toBeBigInt()](/docs/matchers/number/#tobebigint)
 - [.toBeFinite()](/docs/matchers/number/#tobefinite)
 - [.toBePositive()](/docs/matchers/number/#tobepositive)
 - [.toBeNegative()](/docs/matchers/number/#tobenegative)
