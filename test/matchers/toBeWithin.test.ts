@@ -11,6 +11,11 @@ describe('.toBeWithin', () => {
     expect(BigInt(1)).toBeWithin(1, 3);
   });
 
+  test('includes the lower bigint bound and excludes the upper bound', () => {
+    expect(9n).toBeWithin(9n, 11n);
+    expect(11n).not.toBeWithin(9n, 11n);
+  });
+
   test('fails when given number is not within the given bounds of start (inclusive) and end (exclusive)', () => {
     expect(() => expect(3).toBeWithin(1, 3)).toThrowErrorMatchingSnapshot();
   });
