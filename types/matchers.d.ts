@@ -252,6 +252,11 @@ export interface CustomMatchers<R, Mock> {
   toContainKeys<E = unknown>(keys: readonly (keyof E | string)[]): R;
 
   /**
+   * Use `.toContainOneOf` when checking if a `String` includes at least one of the given substrings.
+   */
+  toContainOneOf(substrings: readonly string[]): R;
+
+  /**
    * Use `.toContainValue` when checking if an object contains the provided value.
    */
   toContainValue<E = unknown>(value: E): R;

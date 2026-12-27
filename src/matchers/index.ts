@@ -46,6 +46,7 @@ export { toContainEntries } from './toContainEntries';
 export { toContainEntry } from './toContainEntry';
 export { toContainKey } from './toContainKey';
 export { toContainKeys } from './toContainKeys';
+export { toContainOneOf } from './toContainOneOf';
 export { toContainValue } from './toContainValue';
 export { toContainValues } from './toContainValues';
 export { toEndWith } from './toEndWith';
