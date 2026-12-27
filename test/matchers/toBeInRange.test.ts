@@ -2,6 +2,8 @@ import * as matcher from 'src/matchers/toBeInRange';
 
 expect.extend(matcher);
 
+const nonArrays: unknown[] = [null, undefined, 42, '123', {}, new Set([1]), new Uint8Array([1])];
+
 const invalidElements: unknown[] = [
   '4',
   '',
@@ -24,6 +26,14 @@ const invalidElements: unknown[] = [
 ];
 
 describe('.toBeInRange', () => {
+  test.each(nonArrays.map(actual => [actual]))('rejects non-array %p', actual => {
+    expect(() => expect(actual).toBeInRange(0, 10)).toThrow('Expected an array');
+  });
+
+  test('reports the received non-array value', () => {
+    expect(() => expect(42).toBeInRange(0, 10)).toThrow(/Received: .*42/);
+  });
+
   test.each(invalidElements.map(actual => [actual]))('fails without coercing array element %p', actual => {
     expect(() => expect([1, actual, 5]).toBeInRange(0, 10)).toThrow('Array element out of range');
   });
@@ -76,6 +86,10 @@ describe('.toBeInRange', () => {
 });
 
 describe('.not.toBeInRange', () => {
+  test.each(nonArrays.map(actual => [actual]))('passes for non-array %p', actual => {
+    expect(actual).not.toBeInRange(0, 10);
+  });
+
   test.each(invalidElements.map(actual => [actual]))('passes without coercing array element %p', actual => {
     expect([1, actual, 5]).not.toBeInRange(0, 10);
   });

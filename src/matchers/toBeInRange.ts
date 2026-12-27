@@ -4,8 +4,15 @@ import type { MatcherContext } from 'src/utils';
  * Use `.toBeInRange` when checking if an array has elements in range min (inclusive) and max (exclusive).
  * Supports both number and BigInt values.
  */
-export function toBeInRange(this: MatcherContext, actual: unknown[], min: number | bigint, max: number | bigint) {
+export function toBeInRange(this: MatcherContext, actual: unknown, min: number | bigint, max: number | bigint) {
   const { printReceived, printExpected, matcherHint } = this.utils;
+
+  if (!Array.isArray(actual)) {
+    return {
+      pass: false,
+      message: () => matcherHint('.toBeInRange') + '\n\nExpected an array\nReceived: ' + printReceived(actual),
+    };
+  }
 
   const invalidIndex = actual.findIndex(
     option => !((typeof option === 'number' || typeof option === 'bigint') && option >= min && option < max),
