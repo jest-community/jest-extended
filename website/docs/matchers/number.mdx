@@ -2,14 +2,27 @@ import { TestFile } from '../../src/components/CustomSandpack';
 
 ### toBeNumber
 
-Use `.toBeNumber` when checking if a value is a `Number`.
+Use `.toBeNumber` to check whether a value is a `number` primitive.
 
 <TestFile name="toBeNumber">
   {`test('passes when value is a number', () => {
   expect(1).toBeNumber();
   expect(NaN).toBeNumber();
   expect(Infinity).toBeNumber();
+  expect(1n).not.toBeNumber();
   expect(true).not.toBeNumber();
+});`}
+</TestFile>
+
+### .toBeBigInt()
+
+Use `.toBeBigInt` to check whether a value is a `bigint` primitive.
+
+<TestFile name="toBeBigInt">
+  {`test('passes when the value is a bigint', () => {
+  expect(1n).toBeBigInt();
+  expect(BigInt(42)).toBeBigInt();
+  expect(1).not.toBeBigInt();
 });`}
 </TestFile>
 
