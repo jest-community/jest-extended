@@ -7,6 +7,26 @@ describe('.toIncludeAllPartialMembers', () => {
     expect([{ hello: 'world' }, { foo: 'bar', baz: 'qux' }]).toIncludeAllPartialMembers([{ foo: 'bar' }]);
   });
 
+  test.each([
+    [1, 2],
+    ['abc', 'ab'],
+    [true, false],
+    [null, undefined],
+    [new Date(0), new Date(1)],
+    [/a/, /b/],
+    [new Set([1]), new Set([2])],
+    [new Map([[1, 2]]), new Map([[1, 3]])],
+    [new Error('a'), new Error('b')],
+  ] as unknown[][])('compares members without entries as a whole: %p, %p', (value, other) => {
+    expect([{ a: 1 }, value]).toIncludeAllPartialMembers([value, { a: 1 }]);
+    expect([{ a: 1 }, value]).not.toIncludeAllPartialMembers([other]);
+  });
+
+  test('accepts asymmetric matchers as members', () => {
+    expect([1, { a: 1, b: 2 }]).toIncludeAllPartialMembers([expect.any(Number), expect.objectContaining({ a: 1 })]);
+    expect([1]).not.toIncludeAllPartialMembers([expect.any(String)]);
+  });
+
   test('passes for non-string iterables', () => {
     expect(new Set([{ hello: 'world' }, { foo: 'bar', baz: 'qux' }])).toIncludeAllPartialMembers([{ foo: 'bar' }]);
     expect([{ hello: 'world' }, { foo: 'bar', baz: 'qux' }]).toIncludeAllPartialMembers(new Set([{ foo: 'bar' }]));
