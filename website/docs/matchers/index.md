@@ -43,9 +43,9 @@ sidebar_position: 1
 ## [Function](/docs/matchers/function)
 
 - [.toBeFunction()](/docs/matchers/function/#tobefunction)
-- [.toChange()](/docs/matchers/function/#tochange)
-- [.toChangeBy()](/docs/matchers/function/#tochangeby)
-- [.toChangeTo()](/docs/matchers/function/#tochangeto)
+- [.toChange()](/docs/matchers/function/#tochangechecker)
+- [.toChangeBy()](/docs/matchers/function/#tochangebychecker-by)
+- [.toChangeTo()](/docs/matchers/function/#tochangetochecker-to)
 - [.toThrowSatisfying(predicate)](/docs/matchers/function/#tothrowsatisfyingpredicate)
 - [.toThrowWithMessage()](/docs/matchers/function/#tothrowwithmessagetype-message)
 
@@ -61,6 +61,7 @@ sidebar_position: 1
 ## [Number](/docs/matchers/number)
 
 - [.toBeNumber()](/docs/matchers/number/#tobenumber)
+- [.toBeBigInt()](/docs/matchers/number/#tobebigint)
 - [.toBeFinite()](/docs/matchers/number/#tobefinite)
 - [.toBePositive()](/docs/matchers/number/#tobepositive)
 - [.toBeNegative()](/docs/matchers/number/#tobenegative)

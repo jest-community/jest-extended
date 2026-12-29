@@ -132,7 +132,7 @@ export interface CustomMatchers<R, Mock> {
   toBeNil(): R;
 
   /**
-   * Use `.toBeNumber` when checking if a value is a `Number` or `BigInt`.
+   * Use `.toBeNumber` to check whether a value is a `number` primitive. Use `.toBeBigInt` for `bigint` values.
    */
   toBeNumber(): R;
 

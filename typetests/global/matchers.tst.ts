@@ -31,6 +31,7 @@ describe('global jest.Matchers', () => {
     expectType(expect(10n).toBeWithin(9n, 11n)).type.toBe<void>();
     expectType(expect(10n).toBeWithin(9, 11n)).type.toBe<void>();
     expectType(expect(10n).toBeWithin(9n, 11)).type.toBe<void>();
+    expectType(expect(null).not.toBeInRange(0, 10)).type.toBe<void>();
     expectType(expect([1, 2]).toBeInRange(1, 3)).type.toBe<void>();
     expectType(expect([1n, 2n]).toBeInRange(1n, 3n)).type.toBe<void>();
     expectType(expect(1).toBeInteger()).type.toBe<void>();
