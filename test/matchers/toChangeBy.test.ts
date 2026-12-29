@@ -46,6 +46,11 @@ describe('.toChangeBy', () => {
     expect(() => value++).toChangeBy(() => value);
   });
 
+  test('fails with 1n in the message when a BigInt does not change with the default amount', () => {
+    const value = 0n;
+    expect(() => expect(() => value).toChangeBy(() => value)).toThrowErrorMatchingSnapshot();
+  });
+
   test('keeps an explicit number distinct from a BigInt change', () => {
     let value = 0n;
     expect(() => value++).not.toChangeBy(() => value, 1);
