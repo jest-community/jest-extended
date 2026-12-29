@@ -1,5 +1,5 @@
 import type { MatcherContext, NonStringIterable } from 'src/utils';
-import { containsEntry, matchMembers, toArray } from '../utils';
+import { createPartialMatcher, matchMembers, toArray } from '../utils';
 
 /**
  * Use `.toIncludeSamePartialMembers` when checking if an `Array` or non-string `Iterable` contains exactly the same partial members as a given set, in any order.
@@ -43,8 +43,6 @@ const predicate = (equals: (a: unknown, b: unknown) => boolean, actual: unknown,
     return false;
   }
 
-  const expectedEntries = expectedArray.map(expectedPartial => Object.entries(expectedPartial as object));
-  const isPartialMatch = (entries: [string, unknown][], value: unknown) =>
-    entries.every(entry => containsEntry(equals, value, entry));
-  return matchMembers(expectedEntries, actualArray, isPartialMatch, true).missing.length === 0;
+  const matchers = expectedArray.map(member => createPartialMatcher(equals, member));
+  return matchMembers(matchers, actualArray, (matches, value) => matches(value), true).missing.length === 0;
 };
