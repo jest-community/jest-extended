@@ -41,6 +41,21 @@ describe('.toChangeBy', () => {
     expect(() => counter.reset()).toChangeBy(() => counter.count(), -3);
   });
 
+  test('defaults to 1n when incrementing a BigInt', () => {
+    let value = 0n;
+    expect(() => value++).toChangeBy(() => value);
+  });
+
+  test('fails with 1n in the message when a BigInt does not change with the default amount', () => {
+    const value = 0n;
+    expect(() => expect(() => value).toChangeBy(() => value)).toThrowErrorMatchingSnapshot();
+  });
+
+  test('keeps an explicit number distinct from a BigInt change', () => {
+    let value = 0n;
+    expect(() => value++).not.toChangeBy(() => value, 1);
+  });
+
   test('passes when given a BigInt value that the mutator decrements', () => {
     let value = 10n;
     expect(() => {

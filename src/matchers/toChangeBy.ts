@@ -7,9 +7,9 @@ export function toChangeBy(
   this: MatcherContext,
   mutator: () => unknown | void,
   checker: () => number | bigint,
-  by: number | bigint = 1,
+  by?: number | bigint,
 ) {
-  const { printReceived: print, matcherHint: hint } = this.utils;
+  const { printExpected, printReceived, matcherHint } = this.utils;
 
   const before = checker();
   mutator();
@@ -22,13 +22,14 @@ export function toChangeBy(
     received = Number(after) - Number(before);
   }
 
-  const passMessage = `
-${hint('.not.toChangeBy', 'received', '')}\n\nExpected value to not change by ${by}, received:\n  ${print(received)}
-`.trim();
-  const failMessage = `
-${hint('.toChangeBy', 'received', '')}\n\nExpected value to change by ${by}, received:\n  ${print(received)}
-`.trim();
+  const expected = by === undefined ? (typeof received === 'bigint' ? 1n : 1) : by;
 
-  const pass = received === by;
-  return { pass, message: () => (pass ? passMessage : failMessage) };
+  const pass = received === expected;
+  return {
+    pass,
+    message: () =>
+      pass
+        ? `${matcherHint('.not.toChangeBy', 'received', '')}\n\nExpected value to not change by ${printExpected(expected)}, received:\n  ${printReceived(received)}`
+        : `${matcherHint('.toChangeBy', 'received', '')}\n\nExpected value to change by ${printExpected(expected)}, received:\n  ${printReceived(received)}`,
+  };
 }
