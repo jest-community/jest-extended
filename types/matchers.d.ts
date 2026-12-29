@@ -184,7 +184,7 @@ export interface CustomMatchers<R, Mock> {
   /**
    * Use `.toBeWithin` when checking if a `Number` or `BigInt` is in between the given bounds of: start (inclusive) and end (exclusive).
    */
-  toBeWithin(start: number, end: number): R;
+  toBeWithin(start: number | bigint, end: number | bigint): R;
 
   /**
    * Use `.toChange` when checking if a value has changed.
