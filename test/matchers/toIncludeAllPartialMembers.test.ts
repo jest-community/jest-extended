@@ -34,6 +34,19 @@ describe('.toIncludeAllPartialMembers', () => {
     ).toThrowErrorMatchingSnapshot();
   });
 
+  test.each([
+    [2, 1],
+    ['yellow', 'y'],
+    [true, false],
+    [null, undefined],
+    [new Date(0), new Date(1)],
+    [new Map([['a', 1]]), new Map([['a', 2]])],
+    [[1], []],
+  ])('compares members without entries by equality: %p', (member, other) => {
+    expect([{ a: 1, b: 2 }, member]).toIncludeAllPartialMembers([{ a: 1 }, member]);
+    expect([{ a: 1, b: 2 }, member]).not.toIncludeAllPartialMembers([{ a: 1 }, other]);
+  });
+
   test('does not match strings as iterables', () => {
     expect('abc').not.toIncludeAllPartialMembers([{}]);
     // @ts-expect-error this is intentional for the test

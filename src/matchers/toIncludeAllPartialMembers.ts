@@ -1,5 +1,5 @@
 import type { MatcherContext, NonStringIterable } from 'src/utils';
-import { containsEntry, toArray } from 'src/utils';
+import { matchesPartial, toArray } from 'src/utils';
 
 /**
  * Use `.toIncludeAllPartialMembers` when checking if an `Array` or non-string `Iterable` contains all of the same partial members of a given set.
@@ -19,10 +19,7 @@ export function toIncludeAllPartialMembers<E = unknown>(
   const pass =
     actualArray != null &&
     expectedArray != null &&
-    expectedArray.every(partial => {
-      const entries = Object.entries(partial as object);
-      return actualArray.some(value => entries.every(entry => containsEntry(equals, value, entry)));
-    });
+    expectedArray.every(partial => actualArray.some(value => matchesPartial(equals, partial, value)));
 
   return {
     pass,
