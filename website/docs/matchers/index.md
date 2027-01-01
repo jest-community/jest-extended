@@ -105,6 +105,7 @@ sidebar_position: 1
 - [.toEndWith(suffix)](/docs/matchers/string/#toendwithsuffix)
 - [.toIncludeRepeated(substring, times)](/docs/matchers/string/#toincluderepeatedsubstring-times)
 - [.toIncludeMultiple([substring])](/docs/matchers/string/#toincludemultiplesubstring)
+- [.toContainOneOf([substring])](/docs/matchers/string/#tocontainoneofsubstring)
 - [.toEqualIgnoringWhitespace(string)](/docs/matchers/string/#toequalignoringwhitespacestring)
 
 ## [Symbol](/docs/matchers/symbol)

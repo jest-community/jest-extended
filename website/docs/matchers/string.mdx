@@ -109,6 +109,17 @@ Use `.toIncludeMultiple` when checking if a `String` includes all of the given s
 });`}
 </TestFile>
 
+### .toContainOneOf([substring])
+
+Use `.toContainOneOf` to check whether a string contains at least one of the given literal substrings.
+
+<TestFile name="toContainOneOf">
+  {`test('matches any substring', () => {
+  expect('hello world').toContainOneOf(['world', 'bye']);
+  expect('hello world').not.toContainOneOf(['hi', 'bye']);
+});`}
+</TestFile>
+
 ### .toEqualIgnoringWhitespace(string)
 
 Use `.toEqualIgnoringWhitespace` when checking if a `String` is equal to another `String` ignoring white-space.

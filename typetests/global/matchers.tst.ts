@@ -98,6 +98,8 @@ describe('global jest.Matchers', () => {
     expectType(expect([1]).toBeInRange).type.not.toBeCallableWith('1', 3);
     expectType(expect('abc').toIncludeRepeated).type.not.toBeCallableWith('a', '2');
     expectType(expect('abc').toIncludeMultiple).type.not.toBeCallableWith([1, 2]);
+    expectType(expect('abc').toContainOneOf(['a', 'c'] as const)).type.toBe<void>();
+    expectType(expect('abc').toContainOneOf).type.not.toBeCallableWith([1, 2]);
     expectType(expect(() => {}).toThrowWithMessage).type.not.toBeCallableWith(Error, 123);
     expectType(expect(jest.fn()).toHaveBeenCalledBefore).type.not.toBeCallableWith(() => {});
     expectType(expect(jest.fn()).toHaveBeenCalledAfter).type.not.toBeCallableWith('not-a-mock');

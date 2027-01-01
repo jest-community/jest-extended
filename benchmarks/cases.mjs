@@ -285,6 +285,12 @@ export function buildCases(matchers, ctx) {
       large: () => matchers.toIncludeMultiple.call(ctx, strL, ['hello', 'world', 'hello world']),
     },
     {
+      name: 'toContainOneOf',
+      category: 'Strings & JSON',
+      small: () => matchers.toContainOneOf.call(ctx, strS, ['missing', 'world']),
+      large: () => matchers.toContainOneOf.call(ctx, strL, ['missing', 'hello world']),
+    },
+    {
       name: 'toIncludeRepeated',
       category: 'Strings & JSON',
       small: () => matchers.toIncludeRepeated.call(ctx, strS, 'hello', 2),
