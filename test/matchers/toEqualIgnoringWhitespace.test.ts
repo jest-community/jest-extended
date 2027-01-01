@@ -3,6 +3,15 @@ import * as matcher from 'src/matchers/toEqualIgnoringWhitespace';
 expect.extend(matcher);
 
 describe('.toEqualIgnoringWhitespace', () => {
+  test.each([123, new String('1 23')])('treats non-string inputs as mismatches (%p)', value => {
+    const runtimeExpected = value as unknown as string;
+
+    expect(() => expect('1 23').toEqualIgnoringWhitespace(runtimeExpected)).toThrow('Expected two primitive strings');
+    expect('1 23').not.toEqualIgnoringWhitespace(runtimeExpected);
+    expect(() => expect(value).toEqualIgnoringWhitespace('1 23')).toThrow('Expected two primitive strings');
+    expect(value).not.toEqualIgnoringWhitespace('1 23');
+  });
+
   it('should pass if strings are equal ignoring white-space', () => {
     expect('SELECT * from TABLE WHERE CONDITION = "5"').toEqualIgnoringWhitespace(`
             SELECT * from TABLE

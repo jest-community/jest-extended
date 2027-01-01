@@ -6,6 +6,17 @@ import type { MatcherContext } from 'src/utils';
 export function toIncludeRepeated(this: MatcherContext, actual: unknown, substring: string, occurrences: number) {
   const { printReceived, printExpected, matcherHint } = this.utils;
 
+  if (typeof substring !== 'string' || typeof occurrences !== 'number') {
+    return {
+      pass: false,
+      message: () =>
+        matcherHint('.toIncludeRepeated') +
+        '\n\nExpected a primitive string substring and a numeric occurrence count.\n' +
+        `Received substring: ${printReceived(substring)}\n` +
+        `Received occurrence count: ${printReceived(occurrences)}`,
+    };
+  }
+
   const pass =
     typeof actual === 'string' &&
     (actual.match(new RegExp(substring.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length === occurrences;

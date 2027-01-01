@@ -6,7 +6,7 @@ import type { MatcherContext } from 'src/utils';
 export function toStartWith(this: MatcherContext, actual: unknown, prefix: string) {
   const { printReceived, printExpected, matcherHint } = this.utils;
 
-  const pass = typeof actual === 'string' && actual.startsWith(prefix);
+  const pass = typeof actual === 'string' && typeof prefix === 'string' && actual.startsWith(prefix);
 
   return {
     pass,
