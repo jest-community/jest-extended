@@ -3,35 +3,42 @@
 exports[`.not.toChangeTo fails when a BigInt value changes to the expected value 1`] = `
 "<dim>expect(</intensity><red>received</color><dim>).not.toChangeTo()</intensity>
 
-Expected value to not change to 42, received:
+Expected value to not change to <green>42n</color>, received:
   <red>42n</color>"
 `;
 
 exports[`.not.toChangeTo fails when a value expected not to change defies all expectations and changes 1`] = `
 "<dim>expect(</intensity><red>received</color><dim>).not.toChangeTo()</intensity>
 
-Expected value to not change to 1, received:
+Expected value to not change to <green>1</color>, received:
   <red>1</color>"
 `;
 
 exports[`.not.toChangeTo fails when mutating a counter 1`] = `
 "<dim>expect(</intensity><red>received</color><dim>).not.toChangeTo()</intensity>
 
-Expected value to not change to 1, received:
+Expected value to not change to <green>1</color>, received:
   <red>1</color>"
 `;
 
-exports[`.toChangeTo fails when a BigInt value does not change to expected value 1`] = `
-"<dim>expect(</intensity><red>received</color><dim>).toChangeto()</intensity>
+exports[`.not.toChangeTo reports Symbol values when the value changes to the target 1`] = `
+"<dim>expect(</intensity><red>received</color><dim>).not.toChangeTo()</intensity>
 
-Expected value to change to 42, received:
+Expected value to not change to <green>Symbol(after)</color>, received:
+  <red>Symbol(after)</color>"
+`;
+
+exports[`.toChangeTo fails when a BigInt value does not change to expected value 1`] = `
+"<dim>expect(</intensity><red>received</color><dim>).toChangeTo()</intensity>
+
+Expected value to change to <green>42n</color>, received:
   <red>10n</color>"
 `;
 
 exports[`.toChangeTo fails when a given value does not increment 1`] = `
-"<dim>expect(</intensity><red>received</color><dim>).toChangeto()</intensity>
+"<dim>expect(</intensity><red>received</color><dim>).toChangeTo()</intensity>
 
-Expected value to change to 1, received:
+Expected value to change to <green>1</color>, received:
   <red>0</color>"
 `;
 
@@ -42,9 +49,9 @@ Cannot expect a value to change to its original state, received:  <red>42n</colo
 `;
 
 exports[`.toChangeTo fails when not mutating a counter 1`] = `
-"<dim>expect(</intensity><red>received</color><dim>).toChangeto()</intensity>
+"<dim>expect(</intensity><red>received</color><dim>).toChangeTo()</intensity>
 
-Expected value to change to 1, received:
+Expected value to change to <green>1</color>, received:
   <red>0</color>"
 `;
 
@@ -52,4 +59,11 @@ exports[`.toChangeTo fails when resetting a counter back because a change cannot
 "<dim>expect(</intensity><red>received</color><dim>).toChangeTo()</intensity>
 
 Cannot expect a value to change to its original state, received:  <red>0</color>"
+`;
+
+exports[`.toChangeTo reports Symbol values when the value does not change to the target 1`] = `
+"<dim>expect(</intensity><red>received</color><dim>).toChangeTo()</intensity>
+
+Expected value to change to <green>Symbol(after)</color>, received:
+  <red>Symbol(other)</color>"
 `;
