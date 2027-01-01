@@ -6,7 +6,7 @@ import type { MatcherContext } from 'src/utils';
 export function toEndWith(this: MatcherContext, actual: unknown, suffix: string) {
   const { printReceived, printExpected, matcherHint } = this.utils;
 
-  const pass = typeof actual === 'string' && actual.endsWith(suffix);
+  const pass = typeof actual === 'string' && typeof suffix === 'string' && actual.endsWith(suffix);
 
   return {
     pass,

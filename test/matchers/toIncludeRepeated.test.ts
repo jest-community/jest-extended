@@ -5,6 +5,24 @@ expect.extend(matcher);
 const string = 'hello world';
 
 describe('.toIncludeRepeated', () => {
+  test.each([1, /1/, new String('1')])('treats a non-string substring as a mismatch (%p)', substring => {
+    const runtimeSubstring = substring as unknown as string;
+
+    expect(() => expect('123').toIncludeRepeated(runtimeSubstring, 1)).toThrow('Expected a primitive string substring');
+    expect('123').not.toIncludeRepeated(runtimeSubstring, 1);
+  });
+
+  test.each(['1', Symbol('1')])('treats a non-number occurrence count as a mismatch (%p)', occurrences => {
+    const runtimeOccurrences = occurrences as unknown as number;
+
+    expect(() => expect('123').toIncludeRepeated('1', runtimeOccurrences)).toThrow('a numeric occurrence count');
+    expect('123').not.toIncludeRepeated('1', runtimeOccurrences);
+  });
+
+  test('treats a non-string received value as a mismatch', () => {
+    expect(123).not.toIncludeRepeated('1', 1);
+  });
+
   test.each([
     ['a..', '.'],
     ['a[b[', '['],

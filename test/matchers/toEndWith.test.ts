@@ -3,6 +3,17 @@ import * as matcher from 'src/matchers/toEndWith';
 expect.extend(matcher);
 
 describe('.toEndWith', () => {
+  test.each([3, /3/, new String('3')])('treats a non-string suffix as a mismatch (%p)', suffix => {
+    const runtimeSuffix = suffix as unknown as string;
+
+    expect(() => expect('123').toEndWith(runtimeSuffix)).toThrow('Expected string to end with:');
+    expect('123').not.toEndWith(runtimeSuffix);
+  });
+
+  test('treats a non-string received value as a mismatch', () => {
+    expect(123).not.toEndWith('3');
+  });
+
   test('passes when string ends with given suffix', () => {
     expect('hello world').toEndWith('world');
   });

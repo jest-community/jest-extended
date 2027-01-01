@@ -23,8 +23,19 @@ const getDiff = (received: string, expected: string) => {
 export function toEqualIgnoringWhitespace(this: MatcherContext, actual: unknown, expected: string) {
   const { matcherHint, EXPECTED_COLOR } = this.utils;
 
+  if (typeof actual !== 'string' || typeof expected !== 'string') {
+    return {
+      pass: false,
+      message: () =>
+        matcherHint('.toEqualIgnoringWhitespace') +
+        '\n\nExpected two primitive strings.\n' +
+        `Expected: ${this.utils.printExpected(expected)}\n` +
+        `Received: ${this.utils.printReceived(actual)}`,
+    };
+  }
+
   /* determine whether strings are equal after removing white-space */
-  const pass = typeof actual === 'string' && removeWhitespace(actual) === removeWhitespace(expected);
+  const pass = removeWhitespace(actual) === removeWhitespace(expected);
 
   /* eslint-disable indent */ // prettier conflicts with indent rule
   return {
@@ -36,7 +47,7 @@ export function toEqualIgnoringWhitespace(this: MatcherContext, actual: unknown,
           'Expected values to not be equal while ignoring white-space (using ===):\n' +
           `Expected: not  ${EXPECTED_COLOR(expected)}\n\n`
       : () => {
-          const diff = getDiff(String(actual), expected);
+          const diff = getDiff(actual, expected);
           return (
             matcherHint('.toEqualIgnoringWhitespace') +
             '\n\n' +
