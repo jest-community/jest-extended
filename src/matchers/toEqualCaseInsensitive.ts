@@ -6,7 +6,8 @@ import type { MatcherContext } from 'src/utils';
 export function toEqualCaseInsensitive(this: MatcherContext, actual: unknown, expected: string) {
   const { printReceived, printExpected, matcherHint } = this.utils;
 
-  const pass = String(actual).toLowerCase() === String(expected).toLowerCase();
+  const pass =
+    typeof actual === 'string' && typeof expected === 'string' && actual.toLowerCase() === expected.toLowerCase();
 
   return {
     pass,
