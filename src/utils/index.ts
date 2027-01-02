@@ -197,6 +197,20 @@ export const containsEntry = (
   [key, value]: readonly [any, any],
 ) => obj != null && Object.hasOwn(obj, key) && equals(obj[key], value);
 
+/**
+ * Checks that a value has all entries of a partial object. Everything that is not described by its
+ * entries, such as a primitive, `null`, a Date or a Map, has to be equal instead.
+ */
+export const matchesPartial = (equals: (a: unknown, b: unknown) => boolean, partial: unknown, value: unknown) => {
+  if (typeof partial !== 'object' || partial === null) {
+    return equals(value, partial);
+  }
+  const entries = Object.entries(partial);
+  return entries.length > 0 || Object.prototype.toString.call(partial) === '[object Object]'
+    ? entries.every(entry => containsEntry(equals, value, entry))
+    : equals(value, partial);
+};
+
 const NEGATIVE_ZERO = Symbol('negativeZero');
 
 // Set and Map treat signed zeros as one key, while SameValue equality distinguishes them.
