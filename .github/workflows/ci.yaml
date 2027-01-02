@@ -10,8 +10,38 @@ on:
       - next
 
 jobs:
+  documentation:
+    name: Check for documentation-only changes
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      only: ${{ steps.changed.outputs.only }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - id: changed
+        run: |
+          if git diff --quiet --no-renames HEAD^1 HEAD -- . \
+            ':(exclude)AGENTS.md' \
+            ':(exclude)CHANGELOG.md' \
+            ':(exclude)CONTRIBUTING.md' \
+            ':(exclude)README.md' \
+            ':(exclude)benchmarks/RESULTS.md' \
+            ':(exclude)website/README.md' \
+            ':(exclude,glob)website/docs/**/*.md' \
+            ':(exclude,glob)website/docs/**/*.mdx' \
+            ':(exclude,glob)website/docs/**/_category_.json'; then
+            echo 'only=true' >> "$GITHUB_OUTPUT"
+          fi
+
   test-node:
     name: Test on Node.js v${{ matrix.node-version }} and jest v${{ matrix.jest-version }}
+    needs: documentation
+    if: ${{ !cancelled() && needs.documentation.outputs.only != 'true' }}
     strategy:
       fail-fast: false
       matrix:
@@ -44,6 +74,8 @@ jobs:
 
   lint:
     name: Run ESLint & TypeScript compiler
+    needs: documentation
+    if: ${{ !cancelled() && needs.documentation.outputs.only != 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -71,6 +103,8 @@ jobs:
           fi
   test-vitest:
     name: Test Vitest 5 on Node.js v${{ matrix.node-version }}
+    needs: documentation
+    if: ${{ !cancelled() && needs.documentation.outputs.only != 'true' }}
     strategy:
       fail-fast: false
       matrix:
