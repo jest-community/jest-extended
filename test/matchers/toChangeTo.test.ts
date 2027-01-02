@@ -59,6 +59,29 @@ describe('.toChangeTo', () => {
     }).toChangeTo(() => value, 42n);
   });
 
+  test('passes when a value changes to a Symbol', () => {
+    let value = Symbol('before');
+    const target = Symbol('after');
+    expect(() => {
+      value = target;
+    }).toChangeTo(() => value, target);
+  });
+
+  test('reports Symbol values when the value does not change to the target', () => {
+    let value = Symbol('before');
+    const target = Symbol('after');
+    expect(() =>
+      expect(() => {
+        value = Symbol('other');
+      }).toChangeTo(() => value, target),
+    ).toThrowErrorMatchingSnapshot();
+  });
+
+  test('reports a Symbol when it is already the target', () => {
+    const value = Symbol('same');
+    expect(() => expect(() => {}).toChangeTo(() => value, value)).toThrow(/Symbol\(same\)/);
+  });
+
   test('fails when a BigInt value does not change to expected value', () => {
     let value = 0n;
     expect(() => {
@@ -74,6 +97,16 @@ describe('.toChangeTo', () => {
 });
 
 describe('.not.toChangeTo', () => {
+  test('reports Symbol values when the value changes to the target', () => {
+    let value = Symbol('before');
+    const target = Symbol('after');
+    expect(() =>
+      expect(() => {
+        value = target;
+      }).not.toChangeTo(() => value, target),
+    ).toThrowErrorMatchingSnapshot();
+  });
+
   test('passes when given a mutator that does not increment the value', () => {
     const value = 0;
     expect(() => value).not.toChangeTo(() => value, 1);
