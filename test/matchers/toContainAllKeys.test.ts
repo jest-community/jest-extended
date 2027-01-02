@@ -35,6 +35,14 @@ describe('.toContainAllKeys', () => {
   test('passes when given asymmetric matchers for keys', () => {
     expect(data).toContainAllKeys([expect.any(String), 'b']);
     expect(data).toContainAllKeys([expect.stringMatching(/^a$/), expect.stringMatching(/^b$/)]);
+    expect(data).toContainAllKeys([expect.any(String), expect.stringMatching(/^a$/)]);
+  });
+
+  test('rejects asymmetric matchers that cannot match distinct keys', () => {
+    const actual = { a: 1, b: 2, c: 3 };
+    const keys = [expect.any(String), expect.stringMatching(/^a$/), expect.stringMatching(/^a$/)];
+    expect(actual).not.toContainAllKeys(keys);
+    expect(() => expect(actual).toContainAllKeys(keys)).toThrow();
   });
 });
 
@@ -78,5 +86,9 @@ describe('.not.toContainAllKeys', () => {
     mockEqualityTester.mockImplementation((a, b) => (a === 'a' && b === 'a' ? false : undefined));
     const keys = Object.keys(data);
     expect(() => expect(data).toContainAllKeys(keys)).toThrowErrorMatchingSnapshot();
+  });
+  test('requires distinct keys when using a custom equality tester', () => {
+    mockEqualityTester.mockImplementation((a, b) => (a === 'a' && b === 'x' ? true : undefined));
+    expect({ a: 1, b: 2, c: 3 }).not.toContainAllKeys([expect.any(String), 'x', 'x']);
   });
 });

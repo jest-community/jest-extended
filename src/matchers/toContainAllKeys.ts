@@ -1,5 +1,5 @@
 import type { MatcherContext } from 'src/utils';
-import { contains, isObject } from 'src/utils';
+import { isObject, matchMembers } from 'src/utils';
 
 /**
  * Use `.toContainAllKeys` when checking if an object only contains all of the provided keys.
@@ -22,8 +22,8 @@ export function toContainAllKeys<E = unknown>(
         pass = expectedSet.size === actualKeys.length && actualKeys.every(key => expectedSet.has(key));
       } else {
         pass =
-          keys.every(key => contains((a, b) => this.equals(a, b, this.customTesters), actualKeys, key)) &&
-          actualKeys.every(objectKey => keys.some(key => this.equals(objectKey, key, this.customTesters)));
+          matchMembers(keys, actualKeys, (key, objectKey) => this.equals(objectKey, key, this.customTesters), true)
+            .missing.length === 0;
       }
     }
   }
