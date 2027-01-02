@@ -9,6 +9,26 @@ describe('.toPartiallyContain', () => {
     expect([{ foo: 'bar', baz: 'qux', bax: 'zax' }]).toPartiallyContain(item);
   });
 
+  test.each([
+    [1, 2],
+    ['abc', 'ab'],
+    [true, false],
+    [null, undefined],
+    [new Date(0), new Date(1)],
+    [/a/, /b/],
+    [new Set([1]), new Set([2])],
+    [new Map([[1, 2]]), new Map([[1, 3]])],
+    [new Error('a'), new Error('b')],
+  ] as unknown[][])('compares members without entries as a whole: %p, %p', (value, other) => {
+    expect([{ a: 1 }, value]).toPartiallyContain(value);
+    expect([{ a: 1 }, value]).not.toPartiallyContain(other);
+  });
+
+  test('accepts asymmetric matchers as members', () => {
+    expect([1, { a: 1, b: 2 }]).toPartiallyContain(expect.objectContaining({ a: 1 }));
+    expect([1]).not.toPartiallyContain(expect.any(String));
+  });
+
   test('fails when an array does not contain any of the properties of a given object', () => {
     expect(() => expect([{ a: 1, b: 2 }]).toPartiallyContain(item)).toThrowErrorMatchingSnapshot();
   });

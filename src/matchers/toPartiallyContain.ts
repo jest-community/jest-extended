@@ -1,5 +1,5 @@
 import type { MatcherContext } from 'src/utils';
-import { containsEntry } from 'src/utils';
+import { createPartialMatcher } from 'src/utils';
 
 /**
  * Use `.toPartiallyContain` when checking if any array value matches the partial member.
@@ -8,20 +8,9 @@ export function toPartiallyContain<E = unknown>(this: MatcherContext, actual: un
   const { printReceived, printExpected, matcherHint } = this.utils;
 
   const equalityTesters = [...(this.customTesters ?? []), this.utils.iterableEquality];
+  const equals = (a: unknown, b: unknown) => this.equals(a, b, equalityTesters);
 
-  const pass =
-    Array.isArray(actual) &&
-    Array.isArray([member]) &&
-    [member].every(partial =>
-      actual.some(
-        value =>
-          typeof partial === 'object' &&
-          partial != null &&
-          Object.entries(partial).every(entry =>
-            containsEntry((a, b) => this.equals(a, b, equalityTesters), value, entry),
-          ),
-      ),
-    );
+  const pass = Array.isArray(actual) && actual.some(createPartialMatcher(equals, member));
 
   return {
     pass,

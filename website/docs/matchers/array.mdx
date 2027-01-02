@@ -47,7 +47,7 @@ Strings are excluded even though they are iterable. For `Map` instances, iterati
 
 ### .toIncludeAllPartialMembers([members])
 
-Use `.toIncludeAllPartialMembers` when checking if an `Array` or non-string `Iterable` contains all of the same partial members of a given set.
+Use `.toIncludeAllPartialMembers` when checking if an `Array` or non-string `Iterable` contains all of the same partial members of a given set. Members without properties of their own, such as numbers, strings, dates and sets, have to be equal.
 
 <TestFile name="toIncludeAllPartialMembers">
   {`test('passes when given iterable values match the partial members of the set', () => {
@@ -58,7 +58,7 @@ Use `.toIncludeAllPartialMembers` when checking if an `Array` or non-string `Ite
 
 ### .toIncludeSamePartialMembers([members])
 
-Use `.toIncludeSamePartialMembers` when checking if an `Array` or non-string `Iterable` contains exactly the same partial members as a given set, in any order.
+Use `.toIncludeSamePartialMembers` when checking if an `Array` or non-string `Iterable` contains exactly the same partial members as a given set, in any order. Members without properties of their own, such as numbers, strings, dates and sets, have to be equal.
 
 <TestFile name="toIncludeSamePartialMembers">
   {`test('passes when given iterable values match the partial members of the set', () => {
@@ -98,7 +98,7 @@ Use `.toIncludeSameMembers` when checking if two `Array`s or non-string `Iterabl
 
 ### .toPartiallyContain(member)
 
-Use `.toPartiallyContain` when checking if any array value matches the partial member.
+Use `.toPartiallyContain` when checking if any array value matches the partial member. A member without properties of its own, such as a number, a string, a date or a set, has to be equal.
 
 <TestFile name="toPartiallyContain">
   {`test('passes when an array contains all of the properties of a given object.', () => {

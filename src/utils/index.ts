@@ -197,6 +197,21 @@ export const containsEntry = (
   [key, value]: readonly [any, any],
 ) => obj != null && Object.hasOwn(obj, key) && equals(obj[key], value);
 
+/**
+ * Returns a function that tells whether a value matches a partial member. Objects and arrays are
+ * compared by the entries of the member. A member without any, such as a number, `null`, a Date or a
+ * Set, would match everything that way, so it is compared as a whole, like an asymmetric matcher.
+ */
+export const createPartialMatcher = (equals: (a: unknown, b: unknown) => boolean, member: unknown) => {
+  if (typeof member === 'object' && member !== null && !isAsymmetricMatcher(member)) {
+    const entries = Object.entries(member);
+    if (entries.length > 0 || Array.isArray(member) || isObject(member)) {
+      return (value: unknown) => entries.every(entry => containsEntry(equals, value, entry));
+    }
+  }
+  return (value: unknown) => equals(value, member);
+};
+
 const NEGATIVE_ZERO = Symbol('negativeZero');
 
 // Set and Map treat signed zeros as one key, while SameValue equality distinguishes them.

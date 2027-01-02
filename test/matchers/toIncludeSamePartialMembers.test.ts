@@ -30,6 +30,26 @@ describe('.toIncludeSamePartialMembers', () => {
     expect([{ a: 1, b: 2 }, { c: 3 }]).not.toIncludeSamePartialMembers([{ a: 1 }, { a: 1, b: 2 }]);
   });
 
+  test.each([
+    [1, 2],
+    ['abc', 'ab'],
+    [true, false],
+    [null, undefined],
+    [new Date(0), new Date(1)],
+    [/a/, /b/],
+    [new Set([1]), new Set([2])],
+    [new Map([[1, 2]]), new Map([[1, 3]])],
+    [new Error('a'), new Error('b')],
+  ] as unknown[][])('compares members without entries as a whole: %p, %p', (value, other) => {
+    expect([{ a: 1 }, value]).toIncludeSamePartialMembers([value, { a: 1 }]);
+    expect([{ a: 1 }, value]).not.toIncludeSamePartialMembers([other, { a: 1 }]);
+  });
+
+  test('accepts asymmetric matchers as members', () => {
+    expect([1, { a: 1, b: 2 }]).toIncludeSamePartialMembers([expect.objectContaining({ a: 1 }), expect.any(Number)]);
+    expect([1]).not.toIncludeSamePartialMembers([expect.any(String)]);
+  });
+
   test('passes for non-string iterables', () => {
     expect(new Set([{ hello: 'world' }, { foo: 'bar', baz: 'qux' }])).toIncludeSamePartialMembers([
       { foo: 'bar' },
